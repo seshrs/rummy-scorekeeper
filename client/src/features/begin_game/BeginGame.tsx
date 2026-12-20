@@ -1,12 +1,12 @@
 import React from 'react';
-import Button from '@material-ui/core/Button';
-import Card from '@material-ui/core/Card';
-import CardContent from '@material-ui/core/CardContent';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import Container from '@material-ui/core/Container';
-import Icon from '@material-ui/core/Icon';
-import Add from '@material-ui/icons/Add';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import Container from '@mui/material/Container';
+import Icon from '@mui/material/Icon';
+import Add from '@mui/icons-material/Add';
 import PlayerCard from './PlayerCard';
 import useStyles from './styles';
 
@@ -32,7 +32,7 @@ export default function BeginGame(props: PropsType) {
   };
   const setPlayerName = (index: number, newName: string) => {
     const newPlayers = [...players];
-    players[index].name = newName;
+    newPlayers[index] = { ...players[index], name: newName };
     setPlayers(newPlayers);
   };
 
@@ -64,7 +64,7 @@ export default function BeginGame(props: PropsType) {
       <Container maxWidth="lg">
         <Grid
           container
-          justify="center"
+          justifyContent="center"
           spacing={5}
           alignItems="center"
           className={classes.playerGrid}
@@ -99,7 +99,7 @@ export default function BeginGame(props: PropsType) {
           </Grid>
         </Grid>
 
-        <Grid container spacing={5} justify="center" alignItems="center">
+        <Grid container spacing={5} justifyContent="center" alignItems="center">
           <Grid item>
             <Button
               variant="contained"

@@ -4,12 +4,17 @@ import http from 'http';
 import { Server as SocketServer } from 'socket.io';
 
 import handleIncomingConnection from './handleIncomingConnection';
+import { sweep } from './rooms';
 
 const app = express();
 const server = http.createServer(app);
-const io = new SocketServer(server, { perMessageDeflate: false });
+const io = new SocketServer(server, {
+  perMessageDeflate: false,
+  maxHttpBufferSize: 128 * 1024,
+});
 const PORT = 3001;
 const HEARTBEAT_INTERVAL = 45e3;
+const SWEEP_INTERVAL = 10 * 60e3;
 
 const clientDir = path.join(__dirname, '../../client/build');
 app.use(express.static(clientDir));
@@ -32,3 +37,9 @@ io.on('connection', handleIncomingConnection);
 setInterval(() => {
   io.emit('heartbeat:ping');
 }, HEARTBEAT_INTERVAL);
+
+// Expire idle rooms.
+setInterval(() => {
+  const removed = sweep();
+  if (removed.length) console.log(`expired ${removed.length} idle rooms`);
+}, SWEEP_INTERVAL);

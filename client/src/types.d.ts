@@ -28,10 +28,7 @@ type GameStateType = {
 };
 
 declare type ServerResponseStatus =
-  | 'ready'
-  | 'pending'
-  | 'error'
-  | 'uninitialized';
+  'ready' | 'pending' | 'error' | 'uninitialized';
 
 declare type ClientRole = 'scorekeeper' | 'viewer';
 

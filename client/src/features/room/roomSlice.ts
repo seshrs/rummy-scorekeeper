@@ -1,10 +1,6 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 
-import {
-  joinRoom,
-  upgradeToScorekeeper,
-  requestGameState,
-} from '../../app/Socket/emitters';
+import { joinRoom, upgradeToScorekeeper } from '../../app/Socket/emitters';
 
 type RoomStateType = {
   id: string;
@@ -30,7 +26,9 @@ export const roomSlice = createSlice({
   reducers: {
     setRoleToViewer: (state) => {
       state.role = 'viewer';
-      requestGameState();
+    },
+    setRole: (state, { payload }: PayloadAction<ClientRole>) => {
+      state.role = payload;
     },
   },
   extraReducers: (builder) => {
@@ -58,7 +56,7 @@ export const roomSlice = createSlice({
   },
 });
 
-export const { setRoleToViewer } = roomSlice.actions;
+export const { setRoleToViewer, setRole } = roomSlice.actions;
 
 // Selectors
 export const selectRoomId = ({ room }: { room: RoomStateType }) =>

@@ -1,22 +1,78 @@
+import socket from './index';
+import { getStore } from '../storeRef';
+import {
+  setGameState as setGameStateAction,
+  resetGame,
+} from '../../features/game/gameSlice';
+import { markSynced } from './sync';
 import { isScorekeeper } from './helpers';
 import Storage from '../../utils/Storage';
+import { getAdminToken, loadGameState } from '../../utils/Persist';
 
-export function joinRoom(
-  roomId: string,
-): Promise<{ roomId: string; role: ClientRole }> {
-  const socket = require('./index.ts').default;
-  return new Promise((resolve) => {
-    console.log('@@@ going to emit SocketEvents.SET_ROOM_ID');
-    socket.emit('setRoomId', roomId, ({ role }: { role: ClientRole }) => {
-      console.log('received client role from server', { roomId, role });
-      Storage.set('role', role);
-      resolve({ roomId, role });
+// The room we have successfully joined; used to re-join after a reconnect.
+let currentRoomId: string | null = null;
+
+const ACK_TIMEOUT_MS = 10000;
+
+type JoinAck =
+  | { ok: true; role: ClientRole; state: GameStateType | null }
+  | { ok: false; error: string };
+
+function emitWithAck<T>(event: string, ...args: any[]): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${event}: timed out`)),
+      ACK_TIMEOUT_MS,
+    );
+    socket.emit(event, ...args, (response: T) => {
+      clearTimeout(timer);
+      resolve(response);
     });
   });
 }
 
-export function leaveRoom(roomId: string) {
-  const socket = require('./index.ts').default;
+/** Apply server-provided state to the local store without echoing it back. */
+function applyRemoteState(state: GameStateType | null) {
+  getStore().dispatch(state ? setGameStateAction(state) : resetGame());
+  markSynced();
+}
+
+export async function joinRoom(
+  roomId: string,
+): Promise<{ roomId: string; role: ClientRole }> {
+  const persisted = loadGameState(roomId);
+  const ack = await emitWithAck<JoinAck>('joinRoom', {
+    roomId,
+    token: getAdminToken(roomId),
+    state: persisted,
+  });
+  if (!ack.ok) {
+    throw new Error(`joinRoom failed: ${ack.error}`);
+  }
+
+  currentRoomId = roomId;
+  Storage.set('role', ack.role);
+  // The server is authoritative; fall back to our saved copy if the room had
+  // no state yet and we are its scorekeeper.
+  applyRemoteState(
+    ack.state || (ack.role === 'scorekeeper' ? persisted : null),
+  );
+  return { roomId, role: ack.role };
+}
+
+/** Called on socket (re)connect: re-establish room membership and role. */
+export async function rejoinCurrentRoom() {
+  if (!currentRoomId) return;
+  try {
+    const { role } = await joinRoom(currentRoomId);
+    getStore().dispatch({ type: 'room/setRole', payload: role });
+  } catch (e) {
+    console.error('failed to rejoin room after reconnect', e);
+  }
+}
+
+export function leaveRoom() {
+  currentRoomId = null;
   socket.emit('leaveRoom');
 }
 
@@ -25,63 +81,37 @@ export function leaveRoom(roomId: string) {
 /******************/
 
 export function setGameState(state: GameStateType) {
-  emit('setGameState', state);
-}
-
-export function setClaimsForCurrentRound(claims: number) {
-  emit('setClaimsForCurrentRound', claims);
-}
-
-export function setPlayerScoreForCurrentRound(
-  payload: PlayerScoreUpdatePayloadType,
-) {
-  emit('setPlayerScoreForCurrentRound', payload);
-}
-
-export function startNextRound() {
-  emit('startNextRound');
-}
-
-function emit(event: string, ...args: any[]) {
-  if (!isScorekeeper()) {
+  if (!isScorekeeper() || !currentRoomId) {
     return;
   }
-  const socket = require('./index.ts').default;
-  socket.emit(event, ...args);
+  socket.emit('setGameState', state);
 }
 
 /*****************/
 /*    VIEWER     */
 /*****************/
 
-export function upgradeToScorekeeper(): Promise<void> {
-  if (isScorekeeper()) {
-    console.warn(
-      'attempted to upgrade to scorekeeper even though we are scorekeeper...',
-    );
-    return Promise.resolve();
-  }
-
-  return new Promise((resolve) => {
-    console.log('sending intent-to-upgrade notice...');
-    const socket = require('./index.ts').default;
-    socket.emit('upgradeToScorekeeper', () => {
-      console.log('upgrading to scorekeeper...');
-      Storage.set('role', 'scorekeeper');
-      resolve();
-    });
-  });
-}
-
-export function requestGameState() {
-  if (isScorekeeper()) {
-    console.warn(
-      'attempted to fetch game state even though we are scorekeeper...',
-    );
+export async function upgradeToScorekeeper(): Promise<void> {
+  if (isScorekeeper() || !currentRoomId) {
     return;
   }
+  const ack = await emitWithAck<{ ok: boolean; state?: GameStateType | null }>(
+    'upgradeToScorekeeper',
+    { token: getAdminToken(currentRoomId) },
+  );
+  if (!ack.ok) {
+    throw new Error('upgradeToScorekeeper failed');
+  }
+  Storage.set('role', 'scorekeeper');
+  if (ack.state) applyRemoteState(ack.state);
+}
 
-  console.log('sending request for game state');
-  const socket = require('./index.ts').default;
-  socket.emit('requestGameState');
+export async function requestGameState() {
+  if (isScorekeeper()) {
+    return;
+  }
+  const { state } = await emitWithAck<{ state: GameStateType | null }>(
+    'fetchGameState',
+  );
+  if (state) applyRemoteState(state);
 }

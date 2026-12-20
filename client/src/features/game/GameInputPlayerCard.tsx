@@ -1,15 +1,15 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import Typography from '@material-ui/core/Typography';
-import Button from '@material-ui/core/Button';
-import Badge from '@material-ui/core/Badge';
-import Card from '@material-ui/core/Card';
-import CardContent from '@material-ui/core/CardContent';
-import TextField from '@material-ui/core/TextField';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import { makeStyles } from '@material-ui/core/styles';
-import green from '@material-ui/core/colors/green';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import Badge from '@mui/material/Badge';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import TextField from '@mui/material/TextField';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import { makeStyles } from '@mui/styles';
+import green from '@mui/material/colors/green';
 
 import {
   setClaimsForCurrentRound,
@@ -73,7 +73,7 @@ export default function GameInputPlayerCard(props: PropsType) {
   }
 }
 
-function ActivePlayer({ player, isDealer, isGameOver }: PropsType) {
+function ActivePlayer({ player, isDealer }: PropsType) {
   const classes = useStyles();
   const dispatch = useDispatch();
 
@@ -224,8 +224,8 @@ function ActivePlayer({ player, isDealer, isGameOver }: PropsType) {
         isScooted
           ? classes.cardScoot
           : currentPlayerScore.action === 'win'
-          ? classes.cardWin
-          : undefined
+            ? classes.cardWin
+            : undefined
       }
     >
       <CardContent>

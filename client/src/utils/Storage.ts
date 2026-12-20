@@ -31,7 +31,6 @@ const Storage = {
  * @param type storage type (for instance, 'localStorage')
  */
 function isStorageAvailable(type: string) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let storage: any;
   try {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment

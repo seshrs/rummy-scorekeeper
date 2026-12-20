@@ -1,12 +1,13 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import CssBaseline from '@material-ui/core/CssBaseline';
-import Container from '@material-ui/core/Container';
-import Button from '@material-ui/core/Button';
-import TextField from '@material-ui/core/TextField';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
+import type { AppDispatch } from '../app/store';
+import CssBaseline from '@mui/material/CssBaseline';
+import Container from '@mui/material/Container';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import { makeStyles } from '@mui/styles';
 import { Navigate } from 'react-router-dom';
 import {
   setRoomId,
@@ -22,7 +23,7 @@ const useStyles = makeStyles((theme) => ({
 
 export default function SelectRoomView() {
   const classes = useStyles();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const [roomId, setRoomIdState] = React.useState('');
   const [error, setError] = React.useState(false);
   const isServerPending = useSelector(selectIsServerPending);
@@ -97,7 +98,7 @@ export default function SelectRoomView() {
               container
               spacing={3}
               direction="column"
-              justify="center"
+              justifyContent="center"
               alignItems="center"
             >
               <Grid item>

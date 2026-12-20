@@ -1,8 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import Chance from 'chance';
 
-import * as Remote from '../../app/Socket/emitters';
-
 const MAX_SCORE = 500;
 const chance = new Chance();
 
@@ -28,17 +26,10 @@ export const gameSlice = createSlice({
         totalScore: 0,
       }));
       state.claims = [0];
-      Remote.setGameState({
-        numPlayers: state.numPlayers,
-        players: [...state.players],
-        claims: [0],
-        currentDealerIndex: 0,
-      });
     },
 
     setClaimsForCurrentRound: (state, { payload }: PayloadAction<number>) => {
       state.claims[state.claims.length - 1] = payload;
-      Remote.setClaimsForCurrentRound(payload);
     },
 
     setPlayerScoreForCurrentRound: (
@@ -55,7 +46,6 @@ export const gameSlice = createSlice({
       }
       state.players[playerIndex].roundScores.pop();
       state.players[playerIndex].roundScores.push(payload.score);
-      Remote.setPlayerScoreForCurrentRound(payload);
     },
 
     startNextRound: (state) => {
@@ -86,8 +76,6 @@ export const gameSlice = createSlice({
         state.currentDealerIndex =
           (state.currentDealerIndex + 1) % state.numPlayers;
       } while (!state.players[state.currentDealerIndex].active);
-
-      Remote.startNextRound();
     },
 
     deleteLastRound: (state) => {
@@ -120,14 +108,9 @@ export const gameSlice = createSlice({
         }
         return player;
       });
-
-      Remote.setGameState({
-        numPlayers: state.numPlayers,
-        players: [...state.players],
-        claims: [...state.claims],
-        currentDealerIndex: 0,
-      });
     },
+
+    resetGame: () => initialState,
 
     /**
      * Consider using other reducers instead, this is meant for remote updates.
@@ -162,6 +145,7 @@ export const {
   startNextRound,
   deleteLastRound,
   setGameState,
+  resetGame,
 } = gameSlice.actions;
 
 // Selectors

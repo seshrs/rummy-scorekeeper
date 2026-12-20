@@ -1,5 +1,6 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch } from '../app/store';
 import { useParams } from 'react-router-dom';
 import {
   selectRoomId,
@@ -11,7 +12,7 @@ import ScorekeeperView from './ScorekeeperView';
 import ViewerView from './ViewerView';
 import Modal from './Modal';
 import { leaveRoom } from '../app/Socket/emitters';
-import { CircularProgress, Grid } from '@material-ui/core';
+import { CircularProgress, Grid } from '@mui/material';
 
 const ProgressView = () => (
   <Grid
@@ -19,7 +20,7 @@ const ProgressView = () => (
     spacing={0}
     direction="column"
     alignItems="center"
-    justify="center"
+    justifyContent="center"
     style={{ minHeight: '100vh' }}
   >
     <Grid item xs={3}>
@@ -35,17 +36,17 @@ export default function ViewContainer() {
   const roomIdInState = useSelector(selectRoomId);
   const serverStatus = useSelector(selectServerStatus);
   const { roomId } = useParams();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const role = useSelector(selectClientRole);
 
   React.useEffect(() => {
     if (roomIdInState) {
-      const unloadHandler = () => leaveRoom(roomIdInState);
+      const unloadHandler = () => leaveRoom();
       window.addEventListener('beforeunload', unloadHandler);
       return () => {
         window.removeEventListener('beforeunload', unloadHandler);
       };
-    } else {
+    } else if (roomId) {
       dispatch(setRoomId(roomId));
     }
   }, [roomIdInState, dispatch, roomId]);

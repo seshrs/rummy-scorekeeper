@@ -1,14 +1,14 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import CssBaseline from '@material-ui/core/CssBaseline';
-import AppBar from '@material-ui/core/AppBar';
-import Button from '@material-ui/core/Button';
-import Toolbar from '@material-ui/core/Toolbar';
-import Typography from '@material-ui/core/Typography';
-import Box from '@material-ui/core/Box';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import { makeStyles } from '@material-ui/core/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import AppBar from '@mui/material/AppBar';
+import Button from '@mui/material/Button';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import { makeStyles } from '@mui/styles';
 
 import { setPlayerNames, selectGameHasBegun } from '../features/game/gameSlice';
 import BeginGameView from '../features/begin_game/BeginGame';
@@ -49,7 +49,7 @@ export default function GameView() {
   const gameHasBegun = useSelector(selectGameHasBegun);
 
   const handleChangeTabs = (
-    event: React.ChangeEvent<{}>,
+    event: React.SyntheticEvent,
     newTabValue: number,
   ) => {
     setTabValue(newTabValue);

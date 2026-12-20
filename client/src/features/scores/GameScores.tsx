@@ -1,8 +1,8 @@
 import React from 'react';
-import Grid from '@material-ui/core/Grid';
-import Typography from '@material-ui/core/Typography';
-import Container from '@material-ui/core/Container';
-import { makeStyles } from '@material-ui/core/styles';
+import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import Container from '@mui/material/Container';
+import { makeStyles } from '@mui/styles';
 
 import Leaderboard from './Leaderboard';
 import Scoreboard from './Scoreboard';
@@ -34,7 +34,7 @@ export default function Scores() {
       <Grid
         container
         className={classes.playerGrid}
-        justify="center"
+        justifyContent="center"
         spacing={5}
         alignItems="flex-start"
       >

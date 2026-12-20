@@ -1,5 +1,5 @@
 import React from 'react';
-import { Typography, Grid } from '@material-ui/core';
+import { Typography, Grid } from '@mui/material';
 
 const NotFound = () => (
   <Grid
@@ -7,7 +7,7 @@ const NotFound = () => (
     spacing={0}
     direction="column"
     alignItems="center"
-    justify="center"
+    justifyContent="center"
     style={{ minHeight: '100vh' }}
   >
     <Grid item>
