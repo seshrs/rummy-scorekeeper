@@ -1,0 +1,1800 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`gameSlice golden master: 21-card Rummy > golden game: claims, scoots, free-of-claims, undo, eliminations, game over 1`] = `
+{
+  "00 begin": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+    ],
+    "dealer": 0,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 0,
+      },
+    ],
+    "round": 1,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "01 round 1 scored": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+    ],
+    "dealer": 0,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 0,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+        ],
+        "total": 0,
+      },
+    ],
+    "round": 1,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "02 round 2 begins": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      0,
+    ],
+    "dealer": 1,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 40,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 30,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 25,
+      },
+    ],
+    "round": 2,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "03 round 2 scored": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+    ],
+    "dealer": 1,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 40,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+        ],
+        "total": 30,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+        ],
+        "total": 25,
+      },
+    ],
+    "round": 2,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "04 round 3 begins": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      0,
+    ],
+    "dealer": 2,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 40,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 110,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 25,
+      },
+    ],
+    "round": 3,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "05 after undo": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+    ],
+    "dealer": 1,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+        ],
+        "total": 0,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 40,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+        ],
+        "total": 30,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 1,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+        ],
+        "total": 25,
+      },
+    ],
+    "round": 2,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "06 round 3 begins again": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      0,
+    ],
+    "dealer": 2,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 40,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 110,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 25,
+      },
+    ],
+    "round": 3,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "07 round 3 scored": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      30,
+    ],
+    "dealer": 2,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 40,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 110,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 2,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 25,
+      },
+    ],
+    "round": 3,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "08 round 4 begins": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      30,
+      0,
+    ],
+    "dealer": 3,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 170,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 240,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 155,
+      },
+    ],
+    "round": 4,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "09 round 4 scored": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      30,
+      40,
+    ],
+    "dealer": 3,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 170,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 240,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 3,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 155,
+      },
+    ],
+    "round": 4,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "10 round 5 begins": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      30,
+      40,
+      0,
+    ],
+    "dealer": 0,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 310,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 380,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 295,
+      },
+    ],
+    "round": 5,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "11 round 5 scored": {
+    "activePlayers": 4,
+    "claims": [
+      0,
+      20,
+      30,
+      40,
+      50,
+    ],
+    "dealer": 0,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 310,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 380,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 4,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 295,
+      },
+    ],
+    "round": 5,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "12 round 6 begins": {
+    "activePlayers": 3,
+    "claims": [
+      0,
+      20,
+      30,
+      40,
+      50,
+      0,
+    ],
+    "dealer": 1,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 5,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 5,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 460,
+      },
+      {
+        "active": false,
+        "lastRoundPlayed": 5,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 530,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 5,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 445,
+      },
+    ],
+    "round": 6,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+  "13 round 6 scored": {
+    "activePlayers": 3,
+    "claims": [
+      0,
+      20,
+      30,
+      40,
+      50,
+      60,
+    ],
+    "dealer": 1,
+    "gameOver": false,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 5,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 5,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 460,
+      },
+      {
+        "active": false,
+        "lastRoundPlayed": 5,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 530,
+      },
+      {
+        "active": true,
+        "lastRoundPlayed": 5,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+        ],
+        "total": 445,
+      },
+    ],
+    "round": 6,
+    "roundOver": true,
+    "scoresValid": true,
+  },
+  "14 round 7 begins": {
+    "activePlayers": 1,
+    "claims": [
+      0,
+      20,
+      30,
+      40,
+      50,
+      60,
+      0,
+    ],
+    "dealer": 0,
+    "gameOver": true,
+    "players": [
+      {
+        "active": true,
+        "lastRoundPlayed": 6,
+        "name": "A",
+        "roundScores": [
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 15,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 0,
+          },
+        ],
+        "total": 35,
+      },
+      {
+        "active": false,
+        "lastRoundPlayed": 6,
+        "name": "B",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 40,
+          },
+          {
+            "action": "win",
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 620,
+      },
+      {
+        "active": false,
+        "lastRoundPlayed": 5,
+        "name": "C",
+        "roundScores": [
+          {
+            "action": "scoot",
+            "freeOfClaims": false,
+            "points": 30,
+          },
+          {
+            "action": "middleScoot",
+            "freeOfClaims": false,
+            "points": 60,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": 0,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 530,
+      },
+      {
+        "active": false,
+        "lastRoundPlayed": 6,
+        "name": "D",
+        "roundScores": [
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 25,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": null,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": false,
+            "points": 100,
+          },
+          {
+            "action": null,
+            "freeOfClaims": true,
+            "points": 0,
+          },
+        ],
+        "total": 605,
+      },
+    ],
+    "round": 7,
+    "roundOver": false,
+    "scoresValid": false,
+  },
+}
+`;

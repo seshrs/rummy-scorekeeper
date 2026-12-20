@@ -254,8 +254,8 @@ Cribbage, Darts and Catan-style games are ledger-mode presets and need Phase 5. 
 Sizes: S <= half a day, M ~ 1 day, L = 2+ days.
 
 **Phase 0: safety net (before any behavior change)**
-1. Golden-master test driving the current reducer through a full Rummy game, including undo. (M)
-2. Wait for or rebase onto the Vite/React 18/MUI/RTK 2 upgrade so we do not refactor on a moving toolchain. (coordination)
+1. ~~Golden-master test driving the current reducer through a full Rummy game, including undo. (M)~~ Done: `client/src/features/game/__tests__/gameSlice.golden.test.ts`. The snapshot and explicit assertions must pass unchanged after the refactor; the `known quirks` test (undo rewinds the dealer to the wrong seat after reviving an eliminated player) is expected to change in task 6.
+2. ~~Vite/React 18/MUI/RTK 2 upgrade~~ Done (commit 9cfea2d).
 
 **Phase 1: engine and config, no visible change**
 3. Add `GameConfig` types (including `entryMode`, `teams`, `startingScore`, `reachOrPass`), `RUMMY_21_CONFIG`, and `normalizeGameState`. (S)
