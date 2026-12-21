@@ -6,8 +6,8 @@
  * refactor, the "golden game" snapshot and the explicit assertions must pass
  * unchanged, which is the guarantee that existing Rummy behavior is preserved.
  *
- * The `known quirk` tests at the bottom pin behavior that is believed to be a
- * bug. They are expected to change, deliberately, in Phase 1 task 6.
+ * The final describe block changed deliberately in Phase 1 task 6 (dealer after
+ * an undo that revives a player); everything else is unchanged from Phase 0.
  */
 import reducer, {
   setPlayerNames,
@@ -412,17 +412,18 @@ describe('gameSlice golden master: 21-card Rummy', () => {
     expect(selectRound({ game: g.state })).toBe(1);
   });
 
-  describe('known quirks (expected to change in Phase 1 task 6)', () => {
+  describe('undo that revives an eliminated player', () => {
     /**
      * Rounds: R1 dealer A, R2 dealer B, R3 dealer C. C is eliminated when
      * round 3 ends and the deal passes to A. Undoing round 3's end revives C
-     * and the dealer should return to C (index 2).
+     * and the dealer returns to C (index 2).
      *
-     * QUIRK: `deleteLastRound` walks the dealer backwards *before* it
-     * recomputes who is active, so it still treats C as eliminated and lands
-     * on B (index 1).
+     * Before Phase 1 task 6 this was a bug: `deleteLastRound` walked the
+     * dealer backwards before recomputing who was active, so it landed on B
+     * (index 1). Undo now replays the game, which fixes it; this is the one
+     * deliberate change to the golden master.
      */
-    test('undo that revives an eliminated player rewinds the dealer to the wrong seat', () => {
+    test('rewinds the dealer to the seat that dealt the undone round', () => {
       const g = new Driver();
       g.begin(['A', 'B', 'C']);
       g.win('A');
@@ -447,8 +448,8 @@ describe('gameSlice golden master: 21-card Rummy', () => {
       // Totals and the revived player are correct...
       expect(g.player('C')).toMatchObject({ totalScore: 499, active: true });
       expect(selectRound({ game: g.state })).toBe(3);
-      // ...but the dealer is B (index 1), not C (index 2).
-      expect(selectCurrentDealerIndex({ game: g.state })).toBe(1);
+      // ...and the dealer is C (index 2) again.
+      expect(selectCurrentDealerIndex({ game: g.state })).toBe(2);
     });
   });
 });

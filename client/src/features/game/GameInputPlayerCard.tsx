@@ -239,7 +239,11 @@ function ActivePlayer({ player, isDealer }: PropsType) {
             {currentPlayerScore.action != null ? (
               <li>
                 <Typography component="h3" variant="h6" color="textSecondary">
-                  {stateStrings[currentPlayerScore.action]}
+                  {
+                    (stateStrings as Record<string, string>)[
+                      currentPlayerScore.action
+                    ]
+                  }
                 </Typography>
               </li>
             ) : null}

@@ -258,11 +258,11 @@ Sizes: S <= half a day, M ~ 1 day, L = 2+ days.
 2. ~~Vite/React 18/MUI/RTK 2 upgrade~~ Done (commit 9cfea2d).
 
 **Phase 1: engine and config, no visible change**
-3. Add `GameConfig` types (including `entryMode`, `teams`, `startingScore`, `reachOrPass`), `RUMMY_21_CONFIG`, and `normalizeGameState`. (S)
-4. Extract `engine.ts` with the pure functions, operating on "scorers" (player or team) so teams drop in later. Rewire the reducers and selectors. `MAX_SCORE` is removed. (L)
-5. Generalize `sortPlayers` to `rankPlayers(players, cfg)` with a backward-compatible default. (S)
-6. Replace incremental undo with `recomputeTotals`. Fix the dealer and broadcast-index bugs. (M)
-7. Engine unit tests for Rummy edge cases and the other directions. All tests, including the golden master, green. (M)
+~~3. Add `GameConfig` types (including `entryMode`, `teams`, `startingScore`, `reachOrPass`), `RUMMY_21_CONFIG`, and `normalizeGameState`. (S)~~ Done. `features/game/config.ts`; `GameStateType.config` is optional so configless states stay valid (absent means Rummy).
+~~4. Extract `engine.ts` with the pure functions, operating on "scorers" (player or team) so teams drop in later. Rewire the reducers and selectors. `MAX_SCORE` is removed. (L)~~ Done. `features/scores/engine.ts` works on players; the scorer/team abstraction is deferred to Phase 5 (nothing blocks it). `targetScore` and manual end-of-game are not enforced yet (Phase 2 task 10).
+~~5. Generalize `sortPlayers` to `rankPlayers(players, cfg)` with a backward-compatible default. (S)~~ Done. `rankPlayers` flips both the active comparator and the final score tie-break for `highestWins`.
+~~6. Replace incremental undo with `recomputeTotals`. Fix the dealer and broadcast-index bugs. (M)~~ Done. Undo replays the recorded rounds, which also fixes the dealer; no `dealerHistory` field was needed. Undo in round 1 is now a no-op (it used to throw). The broadcast-index bug was already gone with the full-state sync.
+~~7. Engine unit tests for Rummy edge cases and the other directions. All tests, including the golden master, green. (M)~~ Done. `engine.test.ts`, `config.test.ts`, including a seeded randomized undo/replay check.
 
 **Phase 2: config-driven UI (Rummy still the only option)**
 8. Actions, claims, and points limits driven by config in `GameInputPlayerCard` and `GameRoundInput`. (M)

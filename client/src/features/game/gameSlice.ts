@@ -1,7 +1,17 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, current, PayloadAction } from '@reduxjs/toolkit';
 import Chance from 'chance';
 
-const MAX_SCORE = 500;
+import { getConfig, normalizeGameState, RUMMY_21_CONFIG } from './config';
+import {
+  advancePlayer,
+  isGameOver,
+  isWinningScore,
+  nextDealerIndex,
+  numActivePlayers,
+  recompute,
+  validateRound,
+} from '../scores/engine';
+
 const chance = new Chance();
 
 const initialState: GameStateType = {
@@ -11,21 +21,39 @@ const initialState: GameStateType = {
   currentDealerIndex: 0,
 };
 
+function startGameReducer(
+  state: GameStateType,
+  names: Array<string>,
+  config: GameConfig,
+) {
+  state.config = config;
+  state.numPlayers = names.length;
+  state.players = names.map<PlayerType>((playerName) => ({
+    id: chance.guid(),
+    name: playerName,
+    active: true,
+    lastRoundPlayed: 0,
+    roundScores: [{ freeOfClaims: false, points: 0, action: null }],
+    totalScore: config.startingScore ?? 0,
+  }));
+  state.claims = [0];
+  state.currentDealerIndex = 0;
+}
+
 export const gameSlice = createSlice({
   name: 'players',
   initialState,
   reducers: {
+    startGame: (
+      state,
+      { payload }: PayloadAction<{ names: Array<string>; config: GameConfig }>,
+    ) => {
+      startGameReducer(state, payload.names, payload.config);
+    },
+
+    /** Start a 21-card Rummy game. Kept for existing callers. */
     setPlayerNames: (state, { payload }: PayloadAction<Array<string>>) => {
-      state.numPlayers = payload.length;
-      state.players = payload.map<PlayerType>((playerName) => ({
-        id: chance.guid(),
-        name: playerName,
-        active: true,
-        lastRoundPlayed: 0,
-        roundScores: [{ freeOfClaims: false, points: 0, action: null }],
-        totalScore: 0,
-      }));
-      state.claims = [0];
+      startGameReducer(state, payload, RUMMY_21_CONFIG);
     },
 
     setClaimsForCurrentRound: (state, { payload }: PayloadAction<number>) => {
@@ -49,65 +77,39 @@ export const gameSlice = createSlice({
     },
 
     startNextRound: (state) => {
-      const currentRoundIndex = selectRound({ game: state }) - 1;
-      const prevRoundClaims = selectCurrentRoundClaims({ game: state });
+      const cfg = getConfig(state);
+      const { players, claims } = current(state);
+      const roundIdx = claims.length - 1;
 
+      const advanced = players.map((player) =>
+        advancePlayer(player, roundIdx, claims[roundIdx], cfg),
+      );
       state.claims.push(0);
-      state.players = state.players.map((player) => {
-        if (player.active) {
-          const playerScore = player.roundScores[currentRoundIndex];
-          player.lastRoundPlayed += 1;
-          player.totalScore = calculateTotalScore(
-            player.totalScore,
-            playerScore,
-            prevRoundClaims,
-          );
-          player.active = player.totalScore < MAX_SCORE;
-        }
-        player.roundScores.push({
-          freeOfClaims: !player.active,
-          points: 0,
-          action: null,
-        });
-        return player;
-      });
-
-      do {
-        state.currentDealerIndex =
-          (state.currentDealerIndex + 1) % state.numPlayers;
-      } while (!state.players[state.currentDealerIndex].active);
+      state.players = advanced;
+      state.currentDealerIndex = nextDealerIndex(
+        advanced,
+        state.currentDealerIndex,
+      );
     },
 
+    /** Reopen the previous round, discarding the round in progress. */
     deleteLastRound: (state) => {
-      state.claims.pop();
-      const newCurrentRound = state.claims.length;
+      if (state.claims.length <= 1) {
+        return;
+      }
+      const cfg = getConfig(state);
+      const snapshot = current(state);
+      const claims = snapshot.claims.slice(0, -1);
+      const players = snapshot.players.map((player) => ({
+        ...player,
+        roundScores: player.roundScores.slice(0, -1),
+      }));
 
-      do {
-        state.currentDealerIndex = state.currentDealerIndex - 1;
-        if (state.currentDealerIndex < 0) {
-          state.currentDealerIndex = state.players.length - 1;
-        }
-      } while (!state.players[state.currentDealerIndex].active);
-
-      state.players = state.players.map((player) => {
-        player.roundScores.pop();
-
-        if (player.lastRoundPlayed !== newCurrentRound) {
-          // The player was not active in the newCurrentRound
-          // so do nothing.
-        } else {
-          player.lastRoundPlayed -= 1;
-        }
-
-        const score = player.roundScores[newCurrentRound - 1];
-        const deletedClaims = state.claims[newCurrentRound - 1];
-        if (!score.freeOfClaims && score.action !== 'win') {
-          player.totalScore -= score.points || 0;
-          player.totalScore -= deletedClaims || 0;
-          player.active = player.totalScore < MAX_SCORE;
-        }
-        return player;
-      });
+      // The reopened round no longer counts toward anyone's total.
+      const replayed = recompute(players, claims, claims.length - 1, cfg);
+      state.claims = claims;
+      state.players = replayed.players;
+      state.currentDealerIndex = replayed.currentDealerIndex;
     },
 
     resetGame: () => initialState,
@@ -116,29 +118,22 @@ export const gameSlice = createSlice({
      * Consider using other reducers instead, this is meant for remote updates.
      */
     setGameState: (state, { payload }: PayloadAction<GameStateType>) => {
-      state.numPlayers = payload.numPlayers;
-      state.players = payload.players;
-      state.claims = payload.claims;
-      state.currentDealerIndex = payload.currentDealerIndex;
+      const next = normalizeGameState(payload);
+      if (!next) {
+        console.warn('Ignoring game state with an unsupported config version');
+        return;
+      }
+      state.config = next.config;
+      state.numPlayers = next.numPlayers;
+      state.players = next.players;
+      state.claims = next.claims;
+      state.currentDealerIndex = next.currentDealerIndex;
     },
   },
 });
 
-function calculateTotalScore(
-  previousScore: number,
-  nextRoundScore: RoundScoreType,
-  claims: number,
-) {
-  if (nextRoundScore.freeOfClaims) {
-    return previousScore;
-  }
-  if (nextRoundScore.points == null) {
-    throw new Error('calculateTotalScore: expected non-null points');
-  }
-  return previousScore + nextRoundScore.points + claims;
-}
-
 export const {
+  startGame,
   setPlayerNames,
   setClaimsForCurrentRound,
   setPlayerScoreForCurrentRound,
@@ -148,74 +143,31 @@ export const {
   resetGame,
 } = gameSlice.actions;
 
+type RootGame = { game: GameStateType };
+
 // Selectors
-export const selectGameHasBegun = ({ game }: { game: GameStateType }) =>
+export const selectGameHasBegun = ({ game }: RootGame) =>
   game.players.length !== 0;
-export const selectRound = ({ game }: { game: GameStateType }) =>
-  game.claims.length;
-export const selectCurrentDealerIndex = ({ game }: { game: GameStateType }) =>
+export const selectConfig = ({ game }: RootGame) => getConfig(game);
+export const selectRound = ({ game }: RootGame) => game.claims.length;
+export const selectCurrentDealerIndex = ({ game }: RootGame) =>
   game.currentDealerIndex;
-export const selectClaims = ({ game }: { game: GameStateType }) => game.claims;
-export const selectPlayers = ({ game }: { game: GameStateType }) =>
-  game.players;
-export const selectCurrentRoundClaims = ({ game }: { game: GameStateType }) =>
+export const selectClaims = ({ game }: RootGame) => game.claims;
+export const selectPlayers = ({ game }: RootGame) => game.players;
+export const selectCurrentRoundClaims = ({ game }: RootGame) =>
   game.claims[game.claims.length - 1];
-export const selectNumActivePlayers = ({ game }: { game: GameStateType }) =>
-  game.players.reduce(
-    (numActivePlayers, player) =>
-      player.active ? numActivePlayers + 1 : numActivePlayers,
-    0,
-  );
-export const selectIsGameOver = ({ game }: { game: GameStateType }) =>
-  selectNumActivePlayers({ game }) === 1;
-export const selectCurrentRoundOver = ({ game }: { game: GameStateType }) => {
+export const selectNumActivePlayers = ({ game }: RootGame) =>
+  numActivePlayers(game.players);
+export const selectIsGameOver = ({ game }: RootGame) =>
+  isGameOver(game, getConfig(game));
+export const selectCurrentRoundOver = ({ game }: RootGame) => {
   const currentRoundIndex = selectRound({ game }) - 1;
-  return game.players.some(
-    (player) => player.roundScores[currentRoundIndex].action === 'win',
+  const cfg = getConfig(game);
+  return game.players.some((player) =>
+    isWinningScore(player.roundScores[currentRoundIndex], cfg),
   );
 };
-export const selectAreCurrentRoundScoresValid = ({
-  game,
-}: {
-  game: GameStateType;
-}) => {
-  const currentRoundIndex = selectRound({ game }) - 1;
-  const winners = game.players.filter(
-    (player) => player.roundScores[currentRoundIndex].action === 'win',
-  );
-  if (winners.length !== 1 || !winners[0].active) {
-    // There should be exactly 1 winner and they should be active
-    return false;
-  }
-  if (
-    game.claims[currentRoundIndex] < 0 ||
-    game.claims[currentRoundIndex] % 10 !== 0
-  ) {
-    // The claims should be a non-negative multiple of 10
-    return false;
-  }
-  for (const player of game.players) {
-    if (player.active) {
-      const currentScore = player.roundScores[currentRoundIndex];
-      if (!currentScore.freeOfClaims && currentScore.points == null) {
-        // Each player's score must be non-null if they aren't free of claims
-        return false;
-      }
-      if (currentScore.action === 'scoot' && currentScore.points !== 30) {
-        // Beginning scoot points should be 30
-        return false;
-      }
-      if (currentScore.action === 'middleScoot' && currentScore.points !== 60) {
-        // Beginning scoot points should be 30
-        return false;
-      }
-      if (currentScore.action === 'win' && !currentScore.freeOfClaims) {
-        // Winners should be marked as being free of claims
-        return false;
-      }
-    }
-  }
-  return true;
-};
+export const selectAreCurrentRoundScoresValid = ({ game }: RootGame) =>
+  validateRound(game, getConfig(game)).valid;
 
 export default gameSlice.reducer;
