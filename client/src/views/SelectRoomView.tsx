@@ -74,7 +74,7 @@ export default function SelectRoomView() {
             color="textPrimary"
             gutterBottom
           >
-            Rummy Scorekeeper
+            Scorekeeper
           </Typography>
           <Typography
             variant="h5"

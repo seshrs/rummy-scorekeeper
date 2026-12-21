@@ -10,6 +10,8 @@ import useStyles from './styles';
 
 type PropsType = {
   name: string;
+  /** Wording for the field, e.g. 'Team'. */
+  unit?: string;
   onChange: (newName: string) => void;
   onRemove: () => void;
 };
@@ -34,7 +36,7 @@ export default function PlayerCard(props: PropsType) {
         // TODO: Audit mobile experience
         // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
-        label="Player name"
+        label={`${props.unit ?? 'Player'} name`}
         variant="outlined"
         value={props.name}
         onChange={(e) => props.onChange(e.target.value)}

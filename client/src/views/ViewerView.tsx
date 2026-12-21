@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import { makeStyles } from '@mui/styles';
 
 import GameScores from '../features/scores/GameScores';
-import { selectRound } from '../features/game/gameSlice';
+import { selectConfig, selectHasScores } from '../features/game/gameSlice';
 import { setRoleToScorekeeper } from '../features/room/roomSlice';
 import Cmd from '../utils/Cmd';
 
@@ -35,7 +35,8 @@ const useStyles = makeStyles((theme) => ({
 export default function ViewerView() {
   const classes = useStyles();
   const dispatch = useDispatch<AppDispatch>();
-  const areScoresAvailable = useSelector(selectRound) > 1;
+  const areScoresAvailable = useSelector(selectHasScores);
+  const cfg = useSelector(selectConfig);
 
   return (
     <>
@@ -54,7 +55,7 @@ export default function ViewerView() {
             noWrap
             className={classes.toolbarTitle}
           >
-            Rummy Scorekeeper
+            {areScoresAvailable ? cfg.name : 'Scorekeeper'}
           </Typography>
           <Button
             color="secondary"

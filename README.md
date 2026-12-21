@@ -1,6 +1,6 @@
-# Rummy Scorekeeper
+# Scorekeeper
 
-A web app to keep track of scores while playing games of [21-card rummy](https://sesh.rs/beta/21.html). The project is deployed at https://rummy.sesh.rs.
+A web app to keep track of scores for games like [21-card rummy](https://sesh.rs/beta/21.html), Scrabble, Cribbage, darts, Mahjong and team card games. Pick a preset or customize the rules (scoring direction, target score, elimination, claims, custom round actions, teams). Anyone can open the same room to watch the scores live. The project is deployed at https://rummy.sesh.rs.
 
 ## Running Locally
 

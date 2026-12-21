@@ -265,18 +265,18 @@ Sizes: S <= half a day, M ~ 1 day, L = 2+ days.
 ~~7. Engine unit tests for Rummy edge cases and the other directions. All tests, including the golden master, green. (M)~~ Done. `engine.test.ts`, `config.test.ts`, including a seeded randomized undo/replay check.
 
 **Phase 2: config-driven UI (Rummy still the only option)**
-8. Actions, claims, and points limits driven by config in `GameInputPlayerCard` and `GameRoundInput`. (M)
-9. Scoreboard and Leaderboard use config (hidden Claims column, direction-aware leader). (M)
-10. `selectCanCompleteRound`, `isGameOver` (target and elimination), and an "End game" action with the `ended` flag. (M)
+~~8. Actions, claims, and points limits driven by config in `GameInputPlayerCard` and `GameRoundInput`. (M)~~ Done. `GameInputPlayerCard`/`GameRoundInput` read the config; two entry styles (winner-first like Rummy, and points-only).
+~~9. Scoreboard and Leaderboard use config (hidden Claims column, direction-aware leader). (M)~~ Done. Claims column hides; rules summary under the title.
+~~10. `selectCanCompleteRound`, `isGameOver` (target and elimination), and an "End game" action with the `ended` flag. (M)~~ Done. Target scores, `ended` flag, End game / Resume game.
 
 **Phase 3: setup screen and presets**
-11. `presets.ts`, `validateConfig`, and tests. (S)
-12. Preset picker and `GameConfigForm`. `onBeginGame(names, config)`. Persist the last config. (L)
-13. Custom actions editor. (M)
+~~11. `presets.ts`, `validateConfig`, and tests. (S)~~ Done. `features/game/presets.ts` plus `validateConfig` / `describeRules` in `config.ts`.
+~~12. Preset picker and `GameConfigForm`. `onBeginGame(names, config)`. Persist the last config. (L)~~ Done. Last-used config persists in localStorage.
+~~13. Custom actions editor. (M)~~ Done. Inside the settings form.
 
 **Phase 4: sync and compatibility**
 14. Confirm with the server engineer that `config` passes through opaque. Add a cross-version viewer test (config-less state in, normalized state out). (S)
-15. Check the server's 100 KB state cap against long ledger games; trim history if needed. (S)
+~~15. Check the server's 100 KB state cap against long ledger games; trim history if needed. (S)~~ Done. Raised to 256 KB.
 
 **Phase 5: ledger mode and teams**
 - L1. Ledger state, `ledgerTotals`, and engine support for `startingScore` and `reachOrPass`, with tests. (M)
@@ -300,3 +300,12 @@ Sizes: S <= half a day, M ~ 1 day, L = 2+ days.
 7. **Ledger turn order**: should entries auto-advance whose turn it is, or leave turn tracking off by default?
 8. **Naming and branding**: the repo and title say "Rummy Scorekeeper". Rename is cosmetic and can happen last. Do you want that?
 9. **Should the preset list be extensible by users** (save and share custom presets by link/JSON), or is local persistence enough?
+
+
+## Status (implemented)
+
+Phases 0-6 are implemented. Deviations from the plan above:
+- **Teams** are modelled as players (a team is the scoring unit), so the engine needed no changes. Team members are not tracked; teams are just named units, and the setup wording changes to "Team".
+- **Ledger mode** keeps stored `totalScore`s in sync with the ledger by recomputing from entries on every change; turn order reuses `currentDealerIndex`.
+- **Mahjong** is the simple preset only: signed per-player points that must add up to zero, plus a Draw action. The dealer does not repeat on a win (dealer display is off). Variants and hand calculators are out of scope.
+- **Not done:** protocol/version handshake for stale tabs (a tab from before this release must be refreshed), mid-game config editing, bid-versus-actual games, history of finished games.

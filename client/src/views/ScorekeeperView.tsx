@@ -10,7 +10,12 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import { makeStyles } from '@mui/styles';
 
-import { setPlayerNames, selectGameHasBegun } from '../features/game/gameSlice';
+import {
+  startGame,
+  selectConfig,
+  selectGameHasBegun,
+} from '../features/game/gameSlice';
+import LedgerInput from '../features/ledger/LedgerInput';
 import BeginGameView from '../features/begin_game/BeginGame';
 import GameRoundInput from '../features/game/GameRoundInput';
 import GameScores from '../features/scores/GameScores';
@@ -47,6 +52,7 @@ export default function GameView() {
   }, [tabValue]);
 
   const gameHasBegun = useSelector(selectGameHasBegun);
+  const cfg = useSelector(selectConfig);
 
   const handleChangeTabs = (
     event: React.SyntheticEvent,
@@ -63,7 +69,11 @@ export default function GameView() {
       onChange={handleChangeTabs}
       aria-label="nav tabs"
     >
-      <LinkTab label="Round Input" href="#" {...a11yProps(0)} />
+      <LinkTab
+        label={cfg.entryMode === 'ledger' ? 'Score Input' : 'Round Input'}
+        href="#"
+        {...a11yProps(0)}
+      />
       <LinkTab label="Scores" href="#" {...a11yProps(1)} />
     </Tabs>
   ) : null;
@@ -71,7 +81,7 @@ export default function GameView() {
   const mainComponent = gameHasBegun ? (
     <>
       <TabPanel value={tabValue} index={0}>
-        <GameRoundInput />
+        {cfg.entryMode === 'ledger' ? <LedgerInput /> : <GameRoundInput />}
       </TabPanel>
       <TabPanel value={tabValue} index={1}>
         <GameScores />
@@ -79,7 +89,7 @@ export default function GameView() {
     </>
   ) : (
     <BeginGameView
-      onBeginGame={(playerNames) => dispatch(setPlayerNames(playerNames))}
+      onBeginGame={(names, config) => dispatch(startGame({ names, config }))}
     />
   );
 
@@ -100,7 +110,7 @@ export default function GameView() {
             noWrap
             className={classes.toolbarTitle}
           >
-            Rummy Scorekeeper
+            {gameHasBegun ? cfg.name : 'Scorekeeper'}
           </Typography>
           {tabs}
           {/* TODO: Buttons should show only if game started */}

@@ -11,7 +11,7 @@ export const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 500;
 export const ROOM_TTL_MS =
   (Number(process.env.ROOM_TTL_HOURS) || 24) * 60 * 60 * 1000;
 export const MAX_ROOM_ID_LENGTH = 64;
-export const MAX_STATE_BYTES = 100 * 1024;
+export const MAX_STATE_BYTES = 256 * 1024;
 
 export type Room = {
   id: string;

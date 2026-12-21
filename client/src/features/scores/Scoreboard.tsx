@@ -15,7 +15,9 @@ import IconButton from '@mui/material/IconButton';
 import DeleteForever from '@mui/icons-material/DeleteForever';
 import green from '@mui/material/colors/green';
 
+import { findAction } from './engine';
 import {
+  selectConfig,
   selectClaims,
   selectPlayers,
   selectRound,
@@ -50,6 +52,7 @@ export default function Scoreboard() {
   const claims = useSelector(selectClaims);
   const players = useSelector(selectPlayers);
   const lastCompleteRound = useSelector(selectRound) - 1;
+  const cfg = useSelector(selectConfig);
 
   const roundsScores: Array<Array<RoundScoreType>> = [];
   for (let i = 0; i < lastCompleteRound; ++i) {
@@ -64,9 +67,11 @@ export default function Scoreboard() {
             <TableCell className={classes.borderRight} align="center">
               Round
             </TableCell>
-            <TableCell className={classes.borderRight} align="center">
-              Claims
-            </TableCell>
+            {cfg.claims.enabled ? (
+              <TableCell className={classes.borderRight} align="center">
+                {cfg.claims.label ?? 'Claims'}
+              </TableCell>
+            ) : null}
             {players.map((player) => (
               <TableCell align="center" key={player.id}>
                 {player.name}
@@ -100,6 +105,7 @@ function ScoreboardRow(props: {
   const players = useSelector(selectPlayers);
   const lastPlayedRound = useSelector(selectRound) - 1;
   const isScorekeeper = useSelector(selectClientRole) === 'scorekeeper';
+  const cfg = useSelector(selectConfig);
 
   return (
     <TableRow>
@@ -130,9 +136,11 @@ function ScoreboardRow(props: {
           props.round
         )}
       </TableCell>
-      <TableCell className={classes.borderRight} align="center">
-        {props.claims}
-      </TableCell>
+      {cfg.claims.enabled ? (
+        <TableCell className={classes.borderRight} align="center">
+          {props.claims}
+        </TableCell>
+      ) : null}
       {props.scores.map((score, i) => {
         if (props.round > players[i].lastRoundPlayed) {
           return (
@@ -143,7 +151,8 @@ function ScoreboardRow(props: {
             />
           );
         }
-        if (score.action === 'win') {
+        const action = findAction(cfg, score.action);
+        if (action?.isWin && score.freeOfClaims) {
           return (
             <TableCell key={i} className={classes.winnerScore} align="center">
               <Tooltip title="Winner" placement="right" arrow>
@@ -163,7 +172,13 @@ function ScoreboardRow(props: {
         }
         return (
           <TableCell key={i} align="center">
-            {score.points}
+            {action && !action.isWin ? (
+              <Tooltip title={action.label} placement="right" arrow>
+                <Typography variant="body2">{score.points}</Typography>
+              </Tooltip>
+            ) : (
+              score.points
+            )}
           </TableCell>
         );
       })}
@@ -177,8 +192,9 @@ function CurrentDealerRow() {
   const players = useSelector(selectPlayers);
   const currentDealerIndex = useSelector(selectCurrentDealerIndex);
   const isGameOver = useSelector(selectIsGameOver);
+  const cfg = useSelector(selectConfig);
 
-  if (isGameOver) {
+  if (isGameOver || !cfg.showDealer) {
     return null;
   }
 
@@ -187,7 +203,10 @@ function CurrentDealerRow() {
       <TableCell className={classes.borderRight} align="center">
         {round}
       </TableCell>
-      <TableCell colSpan={4} align="center">
+      <TableCell
+        colSpan={players.length + (cfg.claims.enabled ? 1 : 0)}
+        align="center"
+      >
         <Typography color="textSecondary">Current dealer:</Typography>
         <Typography variant="h6">{players[currentDealerIndex].name}</Typography>
       </TableCell>

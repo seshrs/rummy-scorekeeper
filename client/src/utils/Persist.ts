@@ -50,3 +50,23 @@ export function loadGameState(roomId: string): GameStateType | null {
     return null;
   }
 }
+
+const LAST_CONFIG_KEY = 'rummy:lastConfig';
+
+/** The most recent game setup, so a custom config survives between games. */
+export function saveLastConfig(config: GameConfig): void {
+  write(LAST_CONFIG_KEY, JSON.stringify(config));
+}
+
+export function loadLastConfig(): GameConfig | null {
+  const raw = read(LAST_CONFIG_KEY);
+  if (!raw) return null;
+  try {
+    const config = JSON.parse(raw) as GameConfig;
+    return config && config.version === 1 && Array.isArray(config.actions)
+      ? config
+      : null;
+  } catch {
+    return null;
+  }
+}

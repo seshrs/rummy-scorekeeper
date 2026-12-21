@@ -10,7 +10,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new SocketServer(server, {
   perMessageDeflate: false,
-  maxHttpBufferSize: 128 * 1024,
+  maxHttpBufferSize: 512 * 1024,
 });
 const PORT = 3001;
 const HEARTBEAT_INTERVAL = 45e3;

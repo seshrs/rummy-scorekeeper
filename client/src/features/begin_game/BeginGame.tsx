@@ -7,24 +7,62 @@ import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import Icon from '@mui/material/Icon';
 import Add from '@mui/icons-material/Add';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 import PlayerCard from './PlayerCard';
+import GameConfigForm from './GameConfigForm';
 import useStyles from './styles';
+import { PRESETS, cloneConfig, getPreset } from '../game/presets';
+import { describeRules, validateConfig } from '../game/config';
+import { RUMMY_21_CONFIG } from '../game/config';
+import { loadLastConfig, saveLastConfig } from '../../utils/Persist';
 
 type Player = {
   name: string;
   id: number;
 };
 
-type PropsType = { onBeginGame: (playerNames: Array<string>) => void };
+type PropsType = {
+  onBeginGame: (playerNames: Array<string>, config: GameConfig) => void;
+};
 
 let nextPlayerId = 0;
 
 export default function BeginGame(props: PropsType) {
   const classes = useStyles();
   const [players, setPlayers] = React.useState<Array<Player>>([]);
+  // Start from the last game's setup (a custom one survives between games).
+  const [config, setConfig] = React.useState<GameConfig>(() =>
+    cloneConfig(loadLastConfig() ?? RUMMY_21_CONFIG),
+  );
+  const isTeams = config.teams.enabled;
+  const unit = isTeams ? 'Team' : 'Player';
+  const configErrors = validateConfig(config);
+  const { minPlayers, maxPlayers } = config.round;
+  const countProblem =
+    players.length < Math.max(minPlayers, 1)
+      ? `Add at least ${Math.max(minPlayers, 1)} ${unit.toLowerCase()}${minPlayers === 1 ? '' : 's'}.`
+      : maxPlayers != null && players.length > maxPlayers
+        ? `This game allows at most ${maxPlayers} ${unit.toLowerCase()}s.`
+        : null;
+  const problem = configErrors[0] ?? countProblem;
+
+  const choosePreset = (id: string) => {
+    const preset = getPreset(id);
+    if (preset) setConfig(cloneConfig(preset.config));
+  };
+  const editConfig = (edited: GameConfig) =>
+    setConfig({ ...edited, presetId: 'custom' });
 
   const addPlayer = () =>
-    setPlayers([...players, { name: 'Player', id: nextPlayerId++ }]); // TODO: Replace the default player name with a random generator
+    setPlayers([
+      ...players,
+      { name: `${unit} ${players.length + 1}`, id: nextPlayerId++ },
+    ]); // TODO: Replace the default player name with a random generator
   const removePlayer = (index: number) => {
     const newPlayers = [...players];
     newPlayers.splice(index, 1);
@@ -36,8 +74,13 @@ export default function BeginGame(props: PropsType) {
     setPlayers(newPlayers);
   };
 
-  const onBeginGame = () =>
-    props.onBeginGame(players.map((player) => player.name));
+  const onBeginGame = () => {
+    saveLastConfig(config);
+    props.onBeginGame(
+      players.map((player) => player.name),
+      config,
+    );
+  };
 
   return (
     <main>
@@ -49,7 +92,7 @@ export default function BeginGame(props: PropsType) {
           color="textPrimary"
           gutterBottom
         >
-          Rummy Scorekeeper
+          Scorekeeper
         </Typography>
         <Typography
           variant="h5"
@@ -57,8 +100,40 @@ export default function BeginGame(props: PropsType) {
           color="textSecondary"
           component="p"
         >
-          Add players to begin the game.
+          Choose a game, add {isTeams ? 'teams' : 'players'}, and begin.
         </Typography>
+      </Container>
+
+      <Container maxWidth="md" sx={{ mb: 4 }}>
+        <TextField
+          select
+          fullWidth
+          label="Game"
+          value={
+            PRESETS.some((p) => p.id === config.presetId)
+              ? config.presetId
+              : 'custom'
+          }
+          onChange={(e) => choosePreset(e.target.value)}
+          helperText={describeRules(config)}
+        >
+          {PRESETS.map((preset) => (
+            <MenuItem key={preset.id} value={preset.id}>
+              {preset.label}
+            </MenuItem>
+          ))}
+          <MenuItem value="custom" disabled>
+            Custom
+          </MenuItem>
+        </TextField>
+        <Accordion sx={{ mt: 2 }} disableGutters>
+          <AccordionSummary expandIcon={<ExpandMore />}>
+            <Typography>Game settings</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <GameConfigForm config={config} onChange={editConfig} />
+          </AccordionDetails>
+        </Accordion>
       </Container>
 
       <Container maxWidth="lg">
@@ -73,6 +148,7 @@ export default function BeginGame(props: PropsType) {
             <Grid item key={player.id}>
               <PlayerCard
                 name={player.name}
+                unit={unit}
                 onChange={(newName) => setPlayerName(index, newName)}
                 onRemove={() => removePlayer(index)}
               />
@@ -91,7 +167,7 @@ export default function BeginGame(props: PropsType) {
                     <Icon>
                       <Add />
                     </Icon>{' '}
-                    Add Player
+                    Add {unit}
                   </Typography>
                 </div>
               </CardContent>
@@ -106,11 +182,18 @@ export default function BeginGame(props: PropsType) {
               color="primary"
               size="large"
               onClick={onBeginGame}
-              disabled={players.length < 2}
+              disabled={problem != null}
             >
               Begin game
             </Button>
           </Grid>
+          {problem ? (
+            <Grid item xs={12}>
+              <Typography align="center" color="textSecondary">
+                {problem}
+              </Typography>
+            </Grid>
+          ) : null}
         </Grid>
       </Container>
     </main>

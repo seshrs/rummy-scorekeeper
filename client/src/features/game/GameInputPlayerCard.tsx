@@ -13,22 +13,20 @@ import green from '@mui/material/colors/green';
 
 import {
   setClaimsForCurrentRound,
+  selectConfig,
   selectCurrentRoundClaims,
   selectCurrentRoundOver,
   selectRound,
+  selectUsesWinnerFlow,
   setPlayerScoreForCurrentRound,
 } from './gameSlice';
+import { findAction } from '../scores/engine';
 
 type PropsType = {
   player: PlayerType;
   isDealer?: boolean;
   isGameOver?: boolean;
-};
-
-const stateStrings = {
-  win: 'Win',
-  scoot: 'Scoot',
-  middleScoot: 'Middle Scoot',
+  isWinner?: boolean;
 };
 
 const useStyles = makeStyles((theme) => ({
@@ -67,7 +65,11 @@ export default function GameInputPlayerCard(props: PropsType) {
   if (!props.player.active) {
     return <InactivePlayer {...props} />;
   } else if (props.isGameOver) {
-    return <WinnerPlayer {...props} />;
+    return props.isWinner ? (
+      <WinnerPlayer {...props} />
+    ) : (
+      <FinalPlayer {...props} />
+    );
   } else {
     return <ActivePlayer {...props} />;
   }
@@ -77,14 +79,19 @@ function ActivePlayer({ player, isDealer }: PropsType) {
   const classes = useStyles();
   const dispatch = useDispatch();
 
+  const cfg = useSelector(selectConfig);
+  const winnerFlow = useSelector(selectUsesWinnerFlow);
   const round = useSelector(selectRound);
   const isRoundOver = useSelector(selectCurrentRoundOver);
   const currentPlayerScore = player.roundScores[round - 1];
   const currentRoundClaims = useSelector(selectCurrentRoundClaims);
 
-  const isScooted =
-    currentPlayerScore.action === 'scoot' ||
-    currentPlayerScore.action === 'middleScoot';
+  const action = findAction(cfg, currentPlayerScore.action);
+  const isWinner = !!action?.isWin;
+  // A fixed-points action that is not the win (Rummy: scoot, middle scoot).
+  const isFixedAction = !!action && !isWinner && action.fixedPoints != null;
+  // In the winner flow nobody enters points until someone has won.
+  const inputsOpen = winnerFlow ? isRoundOver : true;
 
   const dispatchScoreUpdate = (scoreUpdate: Partial<RoundScoreType>) => {
     const score: RoundScoreType = {
@@ -94,114 +101,123 @@ function ActivePlayer({ player, isDealer }: PropsType) {
     dispatch(setPlayerScoreForCurrentRound({ id: player.id, score }));
   };
 
-  const regularButtons =
-    isRoundOver || currentPlayerScore.action != null ? null : (
-      <>
-        <Button
-          className={classes.cardButton}
-          fullWidth
-          variant="outlined"
-          color="secondary"
-          onClick={() => dispatchScoreUpdate({ action: 'scoot', points: 30 })}
-        >
-          {stateStrings['scoot']}
-        </Button>
-        <Button
-          className={classes.cardButton}
-          fullWidth
-          variant="outlined"
-          color="secondary"
-          onClick={() =>
-            dispatchScoreUpdate({ action: 'middleScoot', points: 60 })
-          }
-        >
-          {stateStrings['middleScoot']}
-        </Button>
-        <Button
-          className={classes.cardButton}
-          fullWidth
-          variant="contained"
-          color="primary"
-          onClick={() =>
-            dispatchScoreUpdate({
-              action: 'win',
-              points: 0,
-              freeOfClaims: true,
-            })
-          }
-        >
-          {stateStrings['win']}
-        </Button>
-      </>
-    );
+  const chooseAction = (chosen: RoundActionConfig) =>
+    dispatchScoreUpdate({
+      action: chosen.id,
+      ...(chosen.fixedPoints != null ? { points: chosen.fixedPoints } : {}),
+      freeOfClaims: !!chosen.freeOfClaims,
+    });
 
-  const pointsInput =
-    !isRoundOver || isScooted ? null : currentPlayerScore.action === 'win' ? (
+  // Non-winning actions first and the winning one last, as the buttons were
+  // laid out for Rummy.
+  const orderedActions = [
+    ...cfg.actions.filter((a) => !a.isWin),
+    ...cfg.actions.filter((a) => a.isWin),
+  ];
+  const showActionButtons =
+    orderedActions.length > 0 &&
+    currentPlayerScore.action == null &&
+    (winnerFlow ? !isRoundOver : true);
+  const regularButtons = showActionButtons ? (
+    <>
+      {orderedActions.map((a) => (
+        <Button
+          key={a.id}
+          className={classes.cardButton}
+          fullWidth
+          variant={a.isWin ? 'contained' : 'outlined'}
+          color={a.isWin ? 'primary' : 'secondary'}
+          onClick={() => chooseAction(a)}
+        >
+          {a.label}
+        </Button>
+      ))}
+    </>
+  ) : null;
+
+  const maxPoints = cfg.round.maxPointsPerEntry;
+  const pointsValue = currentPlayerScore.points;
+  const pointsError =
+    pointsValue != null &&
+    ((!cfg.round.allowNegativePoints && pointsValue < 0) ||
+      (maxPoints != null && pointsValue > maxPoints));
+
+  const claimsInput =
+    cfg.claims.enabled && winnerFlow && isWinner ? (
       <li>
         <TextField
           className={classes.cardInput}
-          label="Claims"
+          label={cfg.claims.label ?? 'Claims'}
           variant="outlined"
           type="number"
           value={currentRoundClaims}
-          inputProps={{ min: 0, step: 10 }}
-          error={currentRoundClaims < 0 || currentRoundClaims % 10 !== 0}
+          inputProps={{ min: 0, step: cfg.claims.step }}
+          error={
+            currentRoundClaims < 0 || currentRoundClaims % cfg.claims.step !== 0
+          }
           onChange={(e) =>
             dispatch(setClaimsForCurrentRound(parseInt(e.target.value, 10)))
           }
           onFocus={(e) => e.target.select()}
         />
       </li>
-    ) : (
-      <>
-        {currentPlayerScore.freeOfClaims ? null : (
-          <li>
-            <TextField
-              className={classes.cardInput}
-              label="Points"
-              variant="outlined"
-              type="number"
-              value={
-                currentPlayerScore.points == null
-                  ? ''
-                  : currentPlayerScore.points
-              }
-              inputProps={{ min: 0 }}
-              error={
-                (currentPlayerScore.points || 0) < 0 ||
-                (currentPlayerScore.points || 0) > 100
-              }
-              onChange={(e) => {
-                const newNum = parseInt(e.target.value, 10);
-                dispatchScoreUpdate({
-                  points: Number.isNaN(newNum) ? null : newNum,
-                });
-              }}
-              onFocus={(e) => e.target.select()}
-            />
-          </li>
-        )}
-        {currentPlayerScore.action == null ? (
-          <li>
-            <FormControlLabel
-              label="Free of claims"
-              control={
-                <Checkbox
-                  checked={currentPlayerScore.freeOfClaims}
-                  onChange={(e) =>
-                    dispatchScoreUpdate({
-                      freeOfClaims: e.target.checked,
-                      points: null,
-                    })
-                  }
-                  color="primary"
-                />
-              }
-            />
-          </li>
-        ) : null}
-      </>
+    ) : null;
+
+  const pointsField =
+    currentPlayerScore.freeOfClaims || action?.lockPoints ? null : (
+      <li>
+        <TextField
+          className={classes.cardInput}
+          label="Points"
+          variant="outlined"
+          type="number"
+          value={pointsValue == null ? '' : pointsValue}
+          inputProps={{
+            min: cfg.round.allowNegativePoints ? undefined : 0,
+            max: maxPoints,
+            inputMode: cfg.round.allowNegativePoints ? undefined : 'numeric',
+          }}
+          error={!!pointsError}
+          onChange={(e) => {
+            const newNum = parseInt(e.target.value, 10);
+            dispatchScoreUpdate({
+              points: Number.isNaN(newNum) ? null : newNum,
+            });
+          }}
+          onFocus={(e) => e.target.select()}
+        />
+      </li>
     );
+
+  const freeOfClaimsBox =
+    cfg.claims.enabled && currentPlayerScore.action == null ? (
+      <li>
+        <FormControlLabel
+          label="Free of claims"
+          control={
+            <Checkbox
+              checked={currentPlayerScore.freeOfClaims}
+              onChange={(e) =>
+                dispatchScoreUpdate({
+                  freeOfClaims: e.target.checked,
+                  points: null,
+                })
+              }
+              color="primary"
+            />
+          }
+        />
+      </li>
+    ) : null;
+
+  const pointsInput = !inputsOpen ? null : winnerFlow && isWinner ? (
+    claimsInput
+  ) : winnerFlow && isFixedAction ? null : (
+    <>
+      {pointsField}
+      {freeOfClaimsBox}
+    </>
+  );
 
   const resetButton =
     currentPlayerScore.action != null ? (
@@ -221,9 +237,9 @@ function ActivePlayer({ player, isDealer }: PropsType) {
   const card = (
     <Card
       className={
-        isScooted
+        isFixedAction
           ? classes.cardScoot
-          : currentPlayerScore.action === 'win'
+          : isWinner
             ? classes.cardWin
             : undefined
       }
@@ -239,11 +255,7 @@ function ActivePlayer({ player, isDealer }: PropsType) {
             {currentPlayerScore.action != null ? (
               <li>
                 <Typography component="h3" variant="h6" color="textSecondary">
-                  {
-                    (stateStrings as Record<string, string>)[
-                      currentPlayerScore.action
-                    ]
-                  }
+                  {action?.label ?? currentPlayerScore.action}
                 </Typography>
               </li>
             ) : null}
@@ -258,7 +270,10 @@ function ActivePlayer({ player, isDealer }: PropsType) {
 
   if (isDealer) {
     return (
-      <Badge badgeContent="Dealer" color="primary">
+      <Badge
+        badgeContent={cfg.entryMode === 'ledger' ? 'Turn' : 'Dealer'}
+        color="primary"
+      >
         {card}
       </Badge>
     );
@@ -309,6 +324,30 @@ function WinnerPlayer({ player }: PropsType) {
                 <span role="img" aria-label="Hooray!">
                   🎉
                 </span>
+              </Typography>
+            </li>
+          </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function FinalPlayer({ player }: PropsType) {
+  const classes = useStyles();
+  return (
+    <Card>
+      <CardContent>
+        <div className={classes.cardPlayer}>
+          <ul>
+            <li>
+              <Typography component="h2" variant="h5" color="textPrimary">
+                {player.name}
+              </Typography>
+            </li>
+            <li>
+              <Typography component="h3" variant="h6" color="textSecondary">
+                {player.totalScore} points
               </Typography>
             </li>
           </ul>

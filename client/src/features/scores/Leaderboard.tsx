@@ -11,7 +11,11 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import green from '@mui/material/colors/green';
 
-import { selectPlayers, selectIsGameOver } from '../game/gameSlice';
+import {
+  selectConfig,
+  selectPlayers,
+  selectIsGameOver,
+} from '../game/gameSlice';
 import { sortPlayers } from './ScoreUtils';
 
 const useStyles = makeStyles((theme) => ({
@@ -32,8 +36,9 @@ const useStyles = makeStyles((theme) => ({
 export default function Leaderboard() {
   const players = useSelector(selectPlayers);
   const isGameOver = useSelector(selectIsGameOver);
+  const cfg = useSelector(selectConfig);
 
-  const orderedPlayers = sortPlayers(players);
+  const orderedPlayers = sortPlayers(players, cfg);
 
   return (
     <TableContainer component={Paper}>
