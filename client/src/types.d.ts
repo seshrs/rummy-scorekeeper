@@ -24,6 +24,10 @@ declare type PlayerScoreUpdatePayloadType = {
 type GameStateType = {
   /** Absent in games that predate configurable rules: those are 21-card Rummy. */
   config?: GameConfig;
+  /** The scorekeeper ended the game manually. */
+  ended?: boolean;
+  /** Ledger-mode entries (see GameConfig.entryMode). Totals derive from these. */
+  ledger?: Array<LedgerEntryType>;
   numPlayers: number;
   players: Array<PlayerType>;
   claims: Array<number>;
@@ -82,7 +86,11 @@ declare type GameConfig = {
   direction: ScoringDirection;
   /** Score everyone starts with. Default 0. */
   startingScore?: number;
-  /** Not yet enforced by the engine (Phase 2). */
+  /**
+   * Ends the game when any player reaches it. 'firstToReach' and 'endOfRound'
+   * mean total >= value (rounds are checked when a round completes);
+   * 'reachOrPass' means total <= value (countdown games such as darts).
+   */
   targetScore?: {
     value: number;
     mode: 'firstToReach' | 'endOfRound' | 'reachOrPass';
@@ -95,11 +103,38 @@ declare type GameConfig = {
     requireSingleWinner: boolean;
     allowNegativePoints: boolean;
     maxPointsPerEntry?: number;
+    /** Every round's points must add up to zero (e.g. Mahjong payments). */
+    zeroSum?: boolean;
     minPlayers: number;
     maxPlayers?: number;
   };
-  /** 'ledger' and teams are reserved for Phase 5; the engine only handles rounds. */
+  /**
+   * 'rounds': everyone scores each round. 'ledger': running per-turn entries
+   * with no rounds (Scrabble, Cribbage, darts...).
+   */
   entryMode: 'rounds' | 'ledger';
-  teams: { enabled: false } | { enabled: true; teamSize?: number };
+  ledger?: {
+    /** One-tap amounts shown on each player's card. */
+    quickDeltas?: number[];
+    /** Highlight whose turn it is and advance after each entry. */
+    turnOrder?: boolean;
+    /** Entries are subtracted from the total (countdown games). */
+    countdown?: boolean;
+  };
+  /**
+   * Each scoring unit ("player") is a team. The engine does not care: teams
+   * are modelled as players, this only changes the wording in the UI.
+   */
+  teams: { enabled: false } | { enabled: true };
   showDealer: boolean;
+};
+
+declare type LedgerEntryType = {
+  id: string;
+  playerId: string;
+  /** Signed effect on the player's total. */
+  delta: number;
+  note?: string;
+  /** Epoch milliseconds. */
+  at: number;
 };

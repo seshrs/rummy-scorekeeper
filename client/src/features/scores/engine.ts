@@ -141,9 +141,11 @@ export function validateRound(state: GameStateType, cfg: GameConfig) {
     }
   }
 
+  let pointsSum = 0;
   for (const player of state.players) {
     if (!player.active) continue;
     const score = player.roundScores[roundIdx];
+    if (!score.freeOfClaims && score.points != null) pointsSum += score.points;
     if (!score.freeOfClaims && score.points == null) {
       // Each player's score must be non-null if they aren't free of claims
       errors.push(`${player.name} needs a score.`);
@@ -176,6 +178,9 @@ export function validateRound(state: GameStateType, cfg: GameConfig) {
       }
     }
   }
+  if (cfg.round.zeroSum && errors.length === 0 && pointsSum !== 0) {
+    errors.push(`Points must add up to zero (currently ${pointsSum}).`);
+  }
   return { valid: errors.length === 0, errors };
 }
 
@@ -183,11 +188,24 @@ export function numActivePlayers(players: PlayerType[]): number {
   return players.filter((player) => player.active).length;
 }
 
+export function hasReachedTarget(total: number, cfg: GameConfig): boolean {
+  const target = cfg.targetScore;
+  if (!target) return false;
+  return target.mode === 'reachOrPass'
+    ? total <= target.value
+    : total >= target.value;
+}
+
 /**
- * The game is over when elimination is on and one player is left. (Target
- * scores and manual "End game" arrive with the config-driven UI.)
+ * The game is over when the scorekeeper ends it, someone reaches the target
+ * score, or (with elimination on) only one player is left. In rounds mode
+ * totals only change when a round completes, so targets are checked then.
  */
 export function isGameOver(state: GameStateType, cfg: GameConfig): boolean {
+  if (state.ended) return true;
+  if (state.players.some((p) => hasReachedTarget(p.totalScore, cfg))) {
+    return true;
+  }
   return cfg.elimination.enabled && numActivePlayers(state.players) === 1;
 }
 
@@ -216,4 +234,30 @@ export function rankPlayers(
     // Same lastRoundPlayed: rank by score
     return better * (player1.totalScore - player2.totalScore);
   });
+}
+
+/** The best-ranked players: everyone tied with first place. */
+export function leaders(players: PlayerType[], cfg: GameConfig): PlayerType[] {
+  const [best] = rankPlayers(players, cfg);
+  if (!best) return [];
+  return players.filter(
+    (player) =>
+      player.active === best.active && player.totalScore === best.totalScore,
+  );
+}
+
+/** Ledger mode: every total is the starting score plus that player's entries. */
+export function ledgerTotals(
+  players: PlayerType[],
+  ledger: LedgerEntryType[],
+  cfg: GameConfig,
+): PlayerType[] {
+  const totals = new Map<string, number>();
+  for (const entry of ledger) {
+    totals.set(entry.playerId, (totals.get(entry.playerId) ?? 0) + entry.delta);
+  }
+  return players.map((player) => ({
+    ...player,
+    totalScore: (cfg.startingScore ?? 0) + (totals.get(player.id) ?? 0),
+  }));
 }

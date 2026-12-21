@@ -6,6 +6,7 @@ import {
   advancePlayer,
   isGameOver,
   isWinningScore,
+  ledgerTotals,
   nextDealerIndex,
   numActivePlayers,
   recompute,
@@ -38,6 +39,16 @@ function startGameReducer(
   }));
   state.claims = [0];
   state.currentDealerIndex = 0;
+  delete state.ended;
+  if (config.entryMode === 'ledger') {
+    // Ledger games have no per-round entries; totals derive from the ledger.
+    state.ledger = [];
+    state.players.forEach((player) => {
+      player.roundScores = [];
+    });
+  } else {
+    delete state.ledger;
+  }
 }
 
 export const gameSlice = createSlice({
@@ -112,6 +123,70 @@ export const gameSlice = createSlice({
       state.currentDealerIndex = replayed.currentDealerIndex;
     },
 
+    /** Ledger mode: record points for a player. */
+    addLedgerEntry: {
+      reducer: (state, { payload }: PayloadAction<LedgerEntryType>) => {
+        const cfg = getConfig(state);
+        const playerIndex = state.players.findIndex(
+          (player) => player.id === payload.playerId,
+        );
+        if (playerIndex < 0 || !state.ledger || isGameOver(state, cfg)) {
+          return;
+        }
+        state.ledger.push(payload);
+        state.players = ledgerTotals(
+          current(state).players,
+          current(state).ledger ?? [],
+          cfg,
+        );
+        if (cfg.ledger?.turnOrder) {
+          state.currentDealerIndex = (playerIndex + 1) % state.players.length;
+        }
+      },
+      // IDs and timestamps are generated here so the reducer stays pure.
+      prepare: (entry: Omit<LedgerEntryType, 'id' | 'at'>) => ({
+        payload: { ...entry, id: chance.guid(), at: Date.now() },
+      }),
+    },
+
+    /** Ledger mode: remove one entry (the last one by default). */
+    deleteLedgerEntry: (
+      state,
+      { payload }: PayloadAction<string | undefined>,
+    ) => {
+      if (!state.ledger || state.ledger.length === 0) {
+        return;
+      }
+      const cfg = getConfig(state);
+      const index =
+        payload == null
+          ? state.ledger.length - 1
+          : state.ledger.findIndex((entry) => entry.id === payload);
+      if (index < 0) {
+        return;
+      }
+      const [removed] = state.ledger.splice(index, 1);
+      state.players = ledgerTotals(
+        current(state).players,
+        current(state).ledger ?? [],
+        cfg,
+      );
+      if (cfg.ledger?.turnOrder && index === state.ledger.length) {
+        // The last entry was undone: it is that player's turn again.
+        const seat = state.players.findIndex((p) => p.id === removed.playerId);
+        if (seat >= 0) state.currentDealerIndex = seat;
+      }
+    },
+
+    /** End the game by hand (or resume it with `false`). */
+    setGameEnded: (state, { payload }: PayloadAction<boolean>) => {
+      if (payload) {
+        state.ended = true;
+      } else {
+        delete state.ended;
+      }
+    },
+
     resetGame: () => initialState,
 
     /**
@@ -128,6 +203,8 @@ export const gameSlice = createSlice({
       state.players = next.players;
       state.claims = next.claims;
       state.currentDealerIndex = next.currentDealerIndex;
+      state.ended = next.ended;
+      state.ledger = next.ledger;
     },
   },
 });
@@ -141,6 +218,9 @@ export const {
   deleteLastRound,
   setGameState,
   resetGame,
+  addLedgerEntry,
+  deleteLedgerEntry,
+  setGameEnded,
 } = gameSlice.actions;
 
 type RootGame = { game: GameStateType };
@@ -167,7 +247,31 @@ export const selectCurrentRoundOver = ({ game }: RootGame) => {
     isWinningScore(player.roundScores[currentRoundIndex], cfg),
   );
 };
+export const selectIsLedger = ({ game }: RootGame) =>
+  getConfig(game).entryMode === 'ledger';
+export const selectLedger = ({ game }: RootGame) => game.ledger ?? [];
+export const selectIsEnded = ({ game }: RootGame) => !!game.ended;
+/** Rummy-style rounds: someone must win before the others enter points. */
+export const selectUsesWinnerFlow = ({ game }: RootGame) => {
+  const cfg = getConfig(game);
+  return (
+    cfg.entryMode === 'rounds' &&
+    cfg.round.requireSingleWinner &&
+    cfg.actions.some((action) => action.isWin)
+  );
+};
+/** Whether there is anything for a viewer to look at yet. */
+export const selectHasScores = ({ game }: RootGame) =>
+  getConfig(game).entryMode === 'ledger'
+    ? (game.ledger ?? []).length > 0
+    : game.claims.length > 1;
 export const selectAreCurrentRoundScoresValid = ({ game }: RootGame) =>
   validateRound(game, getConfig(game)).valid;
+
+/** The "Complete round" button is enabled. */
+export const selectCanCompleteRound = (root: RootGame) =>
+  !selectIsGameOver(root) &&
+  (selectUsesWinnerFlow(root) ? selectCurrentRoundOver(root) : true) &&
+  selectAreCurrentRoundScoresValid(root);
 
 export default gameSlice.reducer;

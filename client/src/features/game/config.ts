@@ -60,3 +60,71 @@ export function normalizeGameState(raw: GameStateType): GameStateType | null {
   }
   return { ...raw, config: raw.config ?? RUMMY_21_CONFIG };
 }
+
+/** One-line summary of the rules, shown above the scores. */
+export function describeRules(cfg: GameConfig): string {
+  const parts: string[] = [
+    cfg.direction === 'lowestWins' ? 'Lowest score wins' : 'Highest score wins',
+  ];
+  if (cfg.targetScore) {
+    parts.push(
+      cfg.targetScore.mode === 'reachOrPass'
+        ? `Race down to ${cfg.targetScore.value}`
+        : `First to ${cfg.targetScore.value}`,
+    );
+  }
+  if (cfg.elimination.enabled) {
+    parts.push(`Out at ${cfg.elimination.threshold}`);
+  }
+  if (cfg.startingScore) {
+    parts.push(`Start at ${cfg.startingScore}`);
+  }
+  return parts.join(' · ');
+}
+
+/** Problems that make a config unusable. Empty means it is valid. */
+export function validateConfig(cfg: GameConfig): string[] {
+  const errors: string[] = [];
+  if (!cfg.name.trim()) errors.push('Give the game a name.');
+  if (cfg.elimination.enabled && !(cfg.elimination.threshold > 0)) {
+    errors.push('The elimination score must be greater than zero.');
+  }
+  if (cfg.claims.enabled && !(cfg.claims.step > 0)) {
+    errors.push('The claims step must be greater than zero.');
+  }
+  if (cfg.actions.filter((action) => action.isWin).length > 1) {
+    errors.push('Only one action can mark the round winner.');
+  }
+  const ids = new Set(cfg.actions.map((action) => action.id));
+  if (ids.size !== cfg.actions.length) {
+    errors.push('Action ids must be unique.');
+  }
+  if (cfg.actions.some((action) => !action.label.trim())) {
+    errors.push('Every action needs a label.');
+  }
+  if (cfg.round.requireSingleWinner && !cfg.actions.some((a) => a.isWin)) {
+    errors.push('A round with a single winner needs a "winner" action.');
+  }
+  if (cfg.round.requireSingleWinner && cfg.entryMode === 'ledger') {
+    errors.push('Ledger games have no rounds, so no round winner.');
+  }
+  if (cfg.round.minPlayers < 1) {
+    errors.push('A game needs at least one player.');
+  }
+  if (
+    cfg.round.maxPlayers != null &&
+    cfg.round.maxPlayers < cfg.round.minPlayers
+  ) {
+    errors.push('The maximum players cannot be below the minimum.');
+  }
+  if (cfg.targetScore) {
+    const start = cfg.startingScore ?? 0;
+    const t = cfg.targetScore;
+    const reached =
+      t.mode === 'reachOrPass' ? start <= t.value : start >= t.value;
+    if (reached) {
+      errors.push('The target score is already reached at the starting score.');
+    }
+  }
+  return errors;
+}
