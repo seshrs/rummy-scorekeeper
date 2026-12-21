@@ -114,7 +114,11 @@ export default function BeginGame(props: PropsType) {
               ? config.presetId
               : 'custom'
           }
-          onChange={(e) => choosePreset(e.target.value)}
+          onChange={(e) =>
+            e.target.value === 'custom'
+              ? editConfig(config)
+              : choosePreset(e.target.value)
+          }
           helperText={describeRules(config)}
         >
           {PRESETS.map((preset) => (
@@ -122,13 +126,11 @@ export default function BeginGame(props: PropsType) {
               {preset.label}
             </MenuItem>
           ))}
-          <MenuItem value="custom" disabled>
-            Custom
-          </MenuItem>
+          <MenuItem value="custom">Custom (keep current settings)</MenuItem>
         </TextField>
         <Accordion sx={{ mt: 2 }} disableGutters>
           <AccordionSummary expandIcon={<ExpandMore />}>
-            <Typography>Game settings</Typography>
+            <Typography>Advanced settings</Typography>
           </AccordionSummary>
           <AccordionDetails>
             <GameConfigForm config={config} onChange={editConfig} />

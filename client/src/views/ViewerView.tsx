@@ -13,6 +13,7 @@ import GameScores from '../features/scores/GameScores';
 import { selectConfig, selectHasScores } from '../features/game/gameSlice';
 import { setRoleToScorekeeper } from '../features/room/roomSlice';
 import Cmd from '../utils/Cmd';
+import AppBarTitle from './AppBarTitle';
 
 const useStyles = makeStyles((theme) => ({
   heroContent: {
@@ -48,15 +49,7 @@ export default function ViewerView() {
         className={classes.appBar}
       >
         <Toolbar className={classes.toolbar}>
-          <Typography
-            variant="h6"
-            component="h1"
-            color="inherit"
-            noWrap
-            className={classes.toolbarTitle}
-          >
-            {areScoresAvailable ? cfg.name : 'Scorekeeper'}
-          </Typography>
+          <AppBarTitle title={areScoresAvailable ? cfg.name : 'Scorekeeper'} />
           <Button
             color="secondary"
             variant="contained"

@@ -13,6 +13,7 @@ import green from '@mui/material/colors/green';
 import {
   addLedgerEntry,
   deleteLedgerEntry,
+  resetGame,
   selectConfig,
   selectCurrentDealerIndex,
   selectIsEnded,
@@ -76,6 +77,13 @@ export default function LedgerInput() {
             Undo last entry
           </Button>
         </Grid>
+        {isScorekeeper && isGameOver ? (
+          <Grid item>
+            <Button variant="contained" onClick={() => dispatch(resetGame())}>
+              New game
+            </Button>
+          </Grid>
+        ) : null}
         {isScorekeeper ? (
           <Grid item>
             {isEnded ? (

@@ -178,6 +178,59 @@ export const gameSlice = createSlice({
       }
     },
 
+    /**
+     * Change the rules of the game in progress. Totals, who is still in, and
+     * the dealer are recomputed from what was already scored. The scoring
+     * style (rounds or ledger) cannot change mid-game.
+     */
+    updateConfig: (state, { payload }: PayloadAction<GameConfig>) => {
+      const old = getConfig(state);
+      if (state.players.length === 0 || payload.entryMode !== old.entryMode) {
+        return;
+      }
+      state.config = payload;
+      const snapshot = current(state);
+      if (payload.entryMode === 'ledger') {
+        state.players = ledgerTotals(
+          snapshot.players,
+          snapshot.ledger ?? [],
+          payload,
+        );
+        return;
+      }
+      const openRound = snapshot.claims.length - 1;
+      const replayed = recompute(
+        snapshot.players,
+        snapshot.claims,
+        openRound,
+        payload,
+      );
+      state.players = replayed.players.map((player) => {
+        // Players who are newly in or out get a matching blank entry for the
+        // round in progress (as startNextRound would have given them).
+        const entry = player.roundScores[openRound];
+        const autoFree = entry.points === 0 && entry.action == null;
+        if (player.active && entry.freeOfClaims && autoFree) {
+          return {
+            ...player,
+            roundScores: player.roundScores.map((s, i) =>
+              i === openRound ? { ...s, freeOfClaims: false } : s,
+            ),
+          };
+        }
+        if (!player.active && !entry.freeOfClaims && autoFree) {
+          return {
+            ...player,
+            roundScores: player.roundScores.map((s, i) =>
+              i === openRound ? { ...s, freeOfClaims: true } : s,
+            ),
+          };
+        }
+        return player;
+      });
+      state.currentDealerIndex = replayed.currentDealerIndex;
+    },
+
     /** End the game by hand (or resume it with `false`). */
     setGameEnded: (state, { payload }: PayloadAction<boolean>) => {
       if (payload) {
@@ -221,6 +274,7 @@ export const {
   addLedgerEntry,
   deleteLedgerEntry,
   setGameEnded,
+  updateConfig,
 } = gameSlice.actions;
 
 type RootGame = { game: GameStateType };

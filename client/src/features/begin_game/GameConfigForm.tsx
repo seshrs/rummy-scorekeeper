@@ -13,6 +13,8 @@ import Delete from '@mui/icons-material/Delete';
 type Props = {
   config: GameConfig;
   onChange: (config: GameConfig) => void;
+  /** The scoring style cannot change once a game has started. */
+  lockEntryMode?: boolean;
 };
 
 /** Parse a whole number from a text field; empty or invalid means undefined. */
@@ -58,7 +60,11 @@ function NumberField(props: {
 }
 
 /** Editable rules for a game; every edit yields a complete new config. */
-export default function GameConfigForm({ config, onChange }: Props) {
+export default function GameConfigForm({
+  config,
+  onChange,
+  lockEntryMode,
+}: Props) {
   const set = (patch: Partial<GameConfig>) => onChange({ ...config, ...patch });
   const setRound = (patch: Partial<GameConfig['round']>) =>
     set({ round: { ...config.round, ...patch } });
@@ -102,6 +108,8 @@ export default function GameConfigForm({ config, onChange }: Props) {
           fullWidth
           size="small"
           label="Scoring"
+          disabled={lockEntryMode}
+          helperText={lockEntryMode ? 'Fixed once the game starts' : undefined}
           value={config.entryMode}
           onChange={(e) => {
             const entryMode = e.target.value as GameConfig['entryMode'];
@@ -298,14 +306,25 @@ export default function GameConfigForm({ config, onChange }: Props) {
               }
             />
             {config.claims.enabled ? (
-              <NumberField
-                label="Claims step"
-                min={1}
-                value={config.claims.step}
-                onChange={(step) =>
-                  set({ claims: { enabled: true, step: step ?? 0 } })
-                }
-              />
+              <>
+                <NumberField
+                  label="Claims are multiples of"
+                  min={1}
+                  value={config.claims.step}
+                  onChange={(step) =>
+                    set({ claims: { enabled: true, step: step ?? 0 } })
+                  }
+                />
+                <Typography
+                  variant="caption"
+                  color="textSecondary"
+                  component="p"
+                >
+                  Claims are extra points added to every player who has not won
+                  the round. The winner enters them in whole multiples of this
+                  number (21-card Rummy uses 10).
+                </Typography>
+              </>
             ) : null}
           </Grid>
           <Grid item xs={12} sm={6}>

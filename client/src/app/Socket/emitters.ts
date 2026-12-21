@@ -76,6 +76,22 @@ export function leaveRoom() {
   socket.emit('leaveRoom');
 }
 
+/**
+ * Leave the current room and forget its game, e.g. to go back to the home
+ * page. The scorekeeper's token and saved game stay in localStorage, so
+ * coming back to the room restores it.
+ */
+export function exitRoom() {
+  if (!currentRoomId) return;
+  leaveRoom();
+  Storage.set('role', 'viewer');
+  // Order matters: once the room is cleared, the sync subscriber stops
+  // publishing, so resetting the game does not wipe the server's copy.
+  getStore().dispatch({ type: 'room/roomLeft' });
+  getStore().dispatch(resetGame());
+  markSynced();
+}
+
 /******************/
 /*  SCOREKEEPER   */
 /******************/

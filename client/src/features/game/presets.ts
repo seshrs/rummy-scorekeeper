@@ -25,6 +25,40 @@ const BASE: GameConfig = {
 
 const GENERIC: GameConfig = { ...BASE };
 
+// 13-card rummy (points/pool style): no claims. Drop penalties, an 80-point cap
+// on a wrong show, and out at 201 are common defaults; all are editable.
+const RUMMY_13: GameConfig = {
+  ...BASE,
+  presetId: 'rummy13',
+  name: 'Rummy (13-card)',
+  direction: 'lowestWins',
+  elimination: { enabled: true, threshold: 201 },
+  actions: [
+    {
+      id: 'win',
+      label: 'Win',
+      fixedPoints: 0,
+      isWin: true,
+      freeOfClaims: true,
+      lockPoints: true,
+    },
+    { id: 'drop', label: 'Drop', fixedPoints: 20, lockPoints: true },
+    {
+      id: 'middleDrop',
+      label: 'Middle Drop',
+      fixedPoints: 40,
+      lockPoints: true,
+    },
+  ],
+  round: {
+    requireSingleWinner: true,
+    allowNegativePoints: false,
+    maxPointsPerEntry: 80,
+    minPlayers: 2,
+  },
+  showDealer: true,
+};
+
 const SCRABBLE: GameConfig = {
   ...BASE,
   presetId: 'scrabble',
@@ -113,6 +147,13 @@ export const PRESETS: Preset[] = [
     description:
       'Lowest score wins. Out at 500, with claims, scoots and a dealer.',
     config: RUMMY_21_CONFIG,
+  },
+  {
+    id: 'rummy13',
+    label: 'Rummy (13-card)',
+    description:
+      'Lowest score wins. Drops and wrong shows score points; out at 201. No claims.',
+    config: RUMMY_13,
   },
   {
     id: 'scrabble',

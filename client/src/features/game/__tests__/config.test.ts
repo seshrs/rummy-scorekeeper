@@ -34,6 +34,7 @@ describe('RUMMY_21_CONFIG', () => {
       round: {
         requireSingleWinner: true,
         allowNegativePoints: true,
+        maxPointsPerEntry: 100,
         minPlayers: 2,
       },
       entryMode: 'rounds',

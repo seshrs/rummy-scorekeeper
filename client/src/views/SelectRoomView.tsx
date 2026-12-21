@@ -9,6 +9,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import { makeStyles } from '@mui/styles';
 import { Navigate } from 'react-router-dom';
+import { exitRoom } from '../app/Socket/emitters';
 import {
   setRoomId,
   selectIsServerPending,
@@ -26,6 +27,13 @@ export default function SelectRoomView() {
   const dispatch = useDispatch<AppDispatch>();
   const [roomId, setRoomIdState] = React.useState('');
   const [error, setError] = React.useState(false);
+  // Only follow the join into a room if it was requested from this page.
+  const [submitted, setSubmitted] = React.useState(false);
+
+  // Arriving at the home page leaves any room we were in.
+  React.useEffect(() => {
+    exitRoom();
+  }, []);
   const isServerPending = useSelector(selectIsServerPending);
   // This is the roomId saved in server and is the source of truth for navigation
   const savedRoomId = useSelector(selectRoomId);
@@ -35,6 +43,7 @@ export default function SelectRoomView() {
       setError(true);
     } else {
       setError(false);
+      setSubmitted(true);
       dispatch(setRoomId(roomId));
     }
   };
@@ -63,7 +72,7 @@ export default function SelectRoomView() {
   );
   return (
     <>
-      {savedRoomId && <Navigate to={`room/${savedRoomId}`} />}
+      {submitted && savedRoomId && <Navigate to={`room/${savedRoomId}`} />}
       <CssBaseline />
       <main>
         <Container maxWidth="lg" className={classes.heroContent}>

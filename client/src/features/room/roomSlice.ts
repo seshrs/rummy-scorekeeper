@@ -30,6 +30,12 @@ export const roomSlice = createSlice({
     setRole: (state, { payload }: PayloadAction<ClientRole>) => {
       state.role = payload;
     },
+    /** We left the room (e.g. went back to the home page). */
+    roomLeft: (state) => {
+      state.id = '';
+      state.role = 'viewer';
+      state.serverStatus = 'uninitialized';
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(setRoomId.fulfilled, (state, { payload }) => {
@@ -56,7 +62,7 @@ export const roomSlice = createSlice({
   },
 });
 
-export const { setRoleToViewer, setRole } = roomSlice.actions;
+export const { setRoleToViewer, setRole, roomLeft } = roomSlice.actions;
 
 // Selectors
 export const selectRoomId = ({ room }: { room: RoomStateType }) =>

@@ -4,7 +4,6 @@ import CssBaseline from '@mui/material/CssBaseline';
 import AppBar from '@mui/material/AppBar';
 import Button from '@mui/material/Button';
 import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -16,6 +15,8 @@ import {
   selectGameHasBegun,
 } from '../features/game/gameSlice';
 import LedgerInput from '../features/ledger/LedgerInput';
+import SettingsDialog from '../features/settings/SettingsDialog';
+import AppBarTitle from './AppBarTitle';
 import BeginGameView from '../features/begin_game/BeginGame';
 import GameRoundInput from '../features/game/GameRoundInput';
 import GameScores from '../features/scores/GameScores';
@@ -46,6 +47,7 @@ export default function GameView() {
   const classes = useStyles();
   const dispatch = useDispatch();
   const [tabValue, setTabValue] = React.useState(0);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
 
   React.useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -103,29 +105,26 @@ export default function GameView() {
         className={classes.appBar}
       >
         <Toolbar className={classes.toolbar}>
-          <Typography
-            variant="h6"
-            component="h1"
-            color="inherit"
-            noWrap
-            className={classes.toolbarTitle}
-          >
-            {gameHasBegun ? cfg.name : 'Scorekeeper'}
-          </Typography>
+          <AppBarTitle title={gameHasBegun ? cfg.name : 'Scorekeeper'} />
           {tabs}
-          {/* TODO: Buttons should show only if game started */}
-          <Button
-            href="#"
-            color="primary"
-            variant="outlined"
-            className={classes.link}
-          >
-            Settings
-          </Button>
+          {gameHasBegun ? (
+            <Button
+              color="primary"
+              variant="outlined"
+              className={classes.link}
+              onClick={() => setSettingsOpen(true)}
+            >
+              Settings
+            </Button>
+          ) : null}
         </Toolbar>
       </AppBar>
 
       {mainComponent}
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
     </>
   );
 }

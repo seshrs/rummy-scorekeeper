@@ -5,6 +5,8 @@ import reducer, {
   setGameEnded,
   setGameState,
   setPlayerScoreForCurrentRound,
+  setClaimsForCurrentRound,
+  updateConfig,
   startNextRound,
   deleteLastRound,
   selectIsGameOver,
@@ -214,5 +216,126 @@ describe('Mahjong preset (zero-sum)', () => {
   test('a draw is an action with zero points', () => {
     const cfg = preset('mahjong');
     expect(cfg.actions.find((a) => a.id === 'draw')?.fixedPoints).toBe(0);
+  });
+});
+
+describe('changing the rules mid-game (updateConfig)', () => {
+  const play = (
+    s: GameStateType,
+    scores: Record<string, number>,
+    winner: string,
+  ) => {
+    for (const [name, points] of Object.entries(scores)) {
+      s = reducer(
+        s,
+        setPlayerScoreForCurrentRound({
+          id: idOf(s, name),
+          score:
+            name === winner
+              ? { freeOfClaims: true, points: 0, action: 'win' }
+              : { freeOfClaims: false, points, action: null },
+        }),
+      );
+    }
+    return reducer(s, startNextRound());
+  };
+
+  test('lowering then raising the elimination score recomputes who is in', () => {
+    let s = start(RUMMY_21_CONFIG, ['A', 'B', 'C']);
+    s = play(s, { A: 0, B: 90, C: 40 }, 'A');
+    expect(s.players.every((p) => p.active)).toBe(true);
+
+    s = reducer(
+      s,
+      updateConfig({
+        ...RUMMY_21_CONFIG,
+        elimination: { enabled: true, threshold: 50 },
+      }),
+    );
+    expect(s.players.map((p) => p.active)).toEqual([true, false, true]);
+    // The blank entry for the round in progress matches their new status.
+    expect(s.players[1].roundScores[1].freeOfClaims).toBe(true);
+
+    s = reducer(s, updateConfig(RUMMY_21_CONFIG));
+    expect(s.players.map((p) => p.active)).toEqual([true, true, true]);
+    expect(s.players[1].roundScores[1].freeOfClaims).toBe(false);
+    expect(totals(s)).toEqual([0, 90, 40]);
+  });
+
+  test('turning claims off changes totals retroactively', () => {
+    let s = start(RUMMY_21_CONFIG, ['A', 'B']);
+    s = reducer(s, setClaimsForCurrentRound(20));
+    s = play(s, { A: 0, B: 10 }, 'A');
+    expect(totals(s)).toEqual([0, 30]);
+    s = reducer(
+      s,
+      updateConfig({ ...RUMMY_21_CONFIG, claims: { enabled: false } }),
+    );
+    expect(totals(s)).toEqual([0, 10]);
+  });
+
+  test('ledger totals follow a new starting score', () => {
+    let s = start(preset('scrabble'), ['A', 'B']);
+    s = add(s, 'A', 10);
+    s = reducer(s, updateConfig({ ...preset('scrabble'), startingScore: 50 }));
+    expect(totals(s)).toEqual([60, 50]);
+  });
+
+  test('the scoring style cannot change once the game started', () => {
+    let s = start(preset('scrabble'), ['A', 'B']);
+    const before = s.config;
+    s = reducer(s, updateConfig(preset('generic')));
+    expect(s.config).toBe(before);
+  });
+
+  test('is ignored before a game has started', () => {
+    const s = reducer(init(), updateConfig(preset('scrabble')));
+    expect(s.config).toBeUndefined();
+  });
+});
+
+describe('Rummy points limit and the 13-card preset', () => {
+  test('21-card Rummy flags more than 100 points for a hand', () => {
+    let s = start(RUMMY_21_CONFIG, ['A', 'B']);
+    const set = (name: string, score: Partial<RoundScoreType>) => {
+      s = reducer(
+        s,
+        setPlayerScoreForCurrentRound({
+          id: idOf(s, name),
+          score: { freeOfClaims: false, points: 0, action: null, ...score },
+        }),
+      );
+    };
+    set('A', { action: 'win', freeOfClaims: true });
+    set('B', { points: 100 });
+    expect(validateRound(s, s.config!).valid).toBe(true);
+    set('B', { points: 101 });
+    const result = validateRound(s, s.config!);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(' ')).toMatch(/100/);
+  });
+
+  test('13-card rummy has no claims, drops score fixed points, out at 201', () => {
+    let s = start(preset('rummy13'), ['A', 'B', 'C']);
+    expect(selectUsesWinnerFlow(game(s))).toBe(true);
+    const cfgActions = s.config!.actions.map((a) => [a.id, a.fixedPoints]);
+    expect(cfgActions).toEqual([
+      ['win', 0],
+      ['drop', 20],
+      ['middleDrop', 40],
+    ]);
+    const set = (name: string, score: RoundScoreType) => {
+      s = reducer(
+        s,
+        setPlayerScoreForCurrentRound({ id: idOf(s, name), score }),
+      );
+    };
+    set('A', { freeOfClaims: true, points: 0, action: 'win' });
+    set('B', { freeOfClaims: false, points: 20, action: 'drop' });
+    set('C', { freeOfClaims: false, points: 80, action: null });
+    expect(selectCanCompleteRound(game(s))).toBe(true);
+    s = reducer(s, setClaimsForCurrentRound(50)); // ignored: claims are off
+    s = reducer(s, startNextRound());
+    expect(totals(s)).toEqual([0, 20, 80]);
   });
 });

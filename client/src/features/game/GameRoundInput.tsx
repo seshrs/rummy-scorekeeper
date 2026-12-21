@@ -11,6 +11,7 @@ import {
   startNextRound,
   setClaimsForCurrentRound,
   setGameEnded,
+  resetGame,
   selectCanCompleteRound,
   selectCurrentRoundOver,
   selectConfig,
@@ -111,6 +112,13 @@ export default function GameRoundInput() {
               onClick={() => dispatch(startNextRound())}
             >
               Complete round
+            </Button>
+          </Grid>
+        ) : null}
+        {isScorekeeper && isGameOver ? (
+          <Grid item>
+            <Button variant="contained" onClick={() => dispatch(resetGame())}>
+              New game
             </Button>
           </Grid>
         ) : null}

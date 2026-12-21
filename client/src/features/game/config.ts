@@ -36,8 +36,9 @@ export const RUMMY_21_CONFIG: GameConfig = Object.freeze({
   ],
   round: {
     requireSingleWinner: true,
-    // The original game never limited points per entry.
     allowNegativePoints: true,
+    // A hand never counts more than 100; the input flags anything higher.
+    maxPointsPerEntry: 100,
     minPlayers: 2,
   },
   entryMode: 'rounds',
