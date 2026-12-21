@@ -10,8 +10,8 @@ import DialogTitle from '@mui/material/DialogTitle';
 import GameConfigForm from '../begin_game/GameConfigForm';
 import { cloneConfig } from '../game/presets';
 import { validateConfig } from '../game/config';
-import { resetGame, selectConfig, updateConfig } from '../game/gameSlice';
-import Cmd from '../../utils/Cmd';
+import { selectConfig, updateConfig } from '../game/gameSlice';
+import { confirmNewGame } from './newGame';
 
 type Props = { open: boolean; onClose: () => void };
 
@@ -37,14 +37,7 @@ function SettingsDialogContent({ onClose }: { onClose: () => void }) {
 
   const newGame = () => {
     onClose();
-    Cmd.openModal({
-      title: 'Start a new game?',
-      description:
-        'This clears the current scores and returns to the game setup, where you can pick a different game. This cannot be undone.',
-      cancelText: 'Cancel',
-      okText: 'Start new game',
-      onOk: () => dispatch(resetGame()),
-    });
+    confirmNewGame(dispatch);
   };
 
   return (

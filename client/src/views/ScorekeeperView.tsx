@@ -17,6 +17,7 @@ import {
 import LedgerInput from '../features/ledger/LedgerInput';
 import SettingsDialog from '../features/settings/SettingsDialog';
 import AppBarTitle from './AppBarTitle';
+import { confirmNewGame } from '../features/settings/newGame';
 import BeginGameView from '../features/begin_game/BeginGame';
 import GameRoundInput from '../features/game/GameRoundInput';
 import GameScores from '../features/scores/GameScores';
@@ -105,7 +106,12 @@ export default function GameView() {
         className={classes.appBar}
       >
         <Toolbar className={classes.toolbar}>
-          <AppBarTitle title={gameHasBegun ? cfg.name : 'Scorekeeper'} />
+          <AppBarTitle
+            title={gameHasBegun ? cfg.name : 'Scorekeeper'}
+            onChangeGame={
+              gameHasBegun ? () => confirmNewGame(dispatch) : undefined
+            }
+          />
           {tabs}
           {gameHasBegun ? (
             <Button
