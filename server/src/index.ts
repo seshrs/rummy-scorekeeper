@@ -4,7 +4,9 @@ import http from 'http';
 import { Server as SocketServer } from 'socket.io';
 
 import handleIncomingConnection from './handleIncomingConnection';
-import { sweep } from './rooms';
+import { sweep, setPersistence } from './rooms';
+import { getStore } from './store';
+import { sweepRateLimits } from './rateLimit';
 
 const app = express();
 const server = http.createServer(app);
@@ -30,6 +32,9 @@ server.listen(PORT, () => {
   console.log(`⚡️[server]: Server is running at https://localhost:${PORT}`);
 });
 
+const store = getStore();
+setPersistence(store);
+
 io.on('connection', handleIncomingConnection);
 
 // Keep sockets alive. Based on this suggestion:
@@ -42,4 +47,23 @@ setInterval(() => {
 setInterval(() => {
   const removed = sweep();
   if (removed.length) console.log(`expired ${removed.length} idle rooms`);
+  sweepRateLimits();
 }, SWEEP_INTERVAL);
+
+// Delete stored rooms nobody has used for the retention period.
+const RETENTION_SWEEP_INTERVAL = 6 * 60 * 60e3;
+function sweepStored() {
+  const removed = store.sweep();
+  if (removed.length) console.log(`deleted ${removed.length} long-unused stored rooms`);
+}
+sweepStored();
+setInterval(sweepStored, RETENTION_SWEEP_INTERVAL);
+
+// Flush and close the database on PM2 restarts and shutdowns.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    server.close();
+    store.close();
+    process.exit(0);
+  });
+}

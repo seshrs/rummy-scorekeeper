@@ -5,7 +5,30 @@
  *
  * Admin identity is a client-generated secret token, not a socket id, so an
  * admin can reclaim the room after a reconnect, reload, or server restart.
+ *
+ * Rooms that have a roster, history or password are also stored durably
+ * (see store.ts). When such a room is not in memory, it is loaded from there,
+ * so its admin and password survive restarts.
  */
+
+import { hashToken } from './password';
+import type { Store } from './store';
+
+type Persistence = Pick<Store, 'getRoomMeta' | 'setAdmin' | 'touch' | 'saveState'>;
+let persistence: Persistence | null = null;
+
+export function setPersistence(p: Persistence | null) {
+  persistence = p;
+}
+
+function parseState(json: string | null): unknown | null {
+  if (!json) return null;
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
 
 export const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 500;
 export const ROOM_TTL_MS =
@@ -15,7 +38,8 @@ export const MAX_STATE_BYTES = 256 * 1024;
 
 export type Room = {
   id: string;
-  adminToken: string;
+  /** sha256 of the admin's secret token. */
+  adminHash: string;
   adminSocketId: string | null;
   state: unknown | null;
   lastActivity: number;
@@ -75,15 +99,32 @@ export function join(
   if (!isValidRoomId(roomId)) return { ok: false, error: 'invalid_room_id' };
   if (!isValidToken(token)) return { ok: false, error: 'invalid_token' };
 
+  const tokenHash = hashToken(token);
   let room = rooms.get(roomId);
   if (!room) {
     if (rooms.size >= MAX_ROOMS) {
       sweep(now);
       if (rooms.size >= MAX_ROOMS) return { ok: false, error: 'server_full' };
     }
+    const meta = persistence?.getRoomMeta(roomId);
+    if (meta) {
+      // A durable room: its stored admin and state win over the caller's.
+      const isAdmin = meta.adminHash === tokenHash;
+      room = {
+        id: roomId,
+        adminHash: meta.adminHash,
+        adminSocketId: isAdmin ? socketId : null,
+        state: parseState(meta.state) ?? (isAdmin && isValidState(seedState) ? seedState : null),
+        lastActivity: now,
+      };
+      rooms.set(roomId, room);
+      // Only the scorekeeper's activity keeps a durable room alive.
+      if (isAdmin) persistence?.touch(roomId, now);
+      return { ok: true, role: isAdmin ? 'scorekeeper' : 'viewer', room };
+    }
     room = {
       id: roomId,
-      adminToken: token,
+      adminHash: tokenHash,
       adminSocketId: socketId,
       state: isValidState(seedState) ? seedState : null,
       lastActivity: now,
@@ -93,7 +134,8 @@ export function join(
   }
 
   room.lastActivity = now;
-  if (room.adminToken === token) {
+  if (room.adminHash === tokenHash) {
+    persistence?.touch(roomId, now);
     const takenOver =
       room.adminSocketId && room.adminSocketId !== socketId
         ? room.adminSocketId
@@ -117,9 +159,13 @@ export function takeOver(
     room.adminSocketId && room.adminSocketId !== socketId
       ? room.adminSocketId
       : null;
-  room.adminToken = token;
+  room.adminHash = hashToken(token);
   room.adminSocketId = socketId;
   room.lastActivity = now;
+  if (persistence?.getRoomMeta(roomId)) {
+    persistence.setAdmin(roomId, room.adminHash);
+    persistence.touch(roomId, now);
+  }
   return { ok: true, displaced, room };
 }
 
@@ -139,6 +185,10 @@ export function setState(
   }
   room.state = state;
   room.lastActivity = now;
+  if (persistence?.getRoomMeta(roomId)) {
+    persistence.saveState(roomId, JSON.stringify(state));
+    persistence.touch(roomId, now);
+  }
   return true;
 }
 
@@ -160,6 +210,11 @@ export function sweep(now = Date.now()): string[] {
     }
   });
   return removed;
+}
+
+/** Forget a room's in-memory copy (its durable data is handled separately). */
+export function forget(roomId: string): void {
+  rooms.delete(roomId);
 }
 
 export function _resetForTests(): void {
