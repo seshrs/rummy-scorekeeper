@@ -7,10 +7,12 @@ import {
   selectClientRole,
   setRoomId,
   selectServerStatus,
+  selectJoinGate,
 } from '../features/room/roomSlice';
 import ScorekeeperView from './ScorekeeperView';
 import ViewerView from './ViewerView';
 import Modal from './Modal';
+import PasswordGate from '../features/room/PasswordGate';
 import { leaveRoom } from '../app/Socket/emitters';
 import { CircularProgress, Grid } from '@mui/material';
 
@@ -38,6 +40,7 @@ export default function ViewContainer() {
   const { roomId } = useParams();
   const dispatch = useDispatch<AppDispatch>();
   const role = useSelector(selectClientRole);
+  const gate = useSelector(selectJoinGate);
 
   React.useEffect(() => {
     if (roomIdInState) {
@@ -47,7 +50,7 @@ export default function ViewContainer() {
         window.removeEventListener('beforeunload', unloadHandler);
       };
     } else if (roomId) {
-      dispatch(setRoomId(roomId));
+      dispatch(setRoomId({ roomId }));
     }
   }, [roomIdInState, dispatch, roomId]);
 
@@ -58,7 +61,9 @@ export default function ViewContainer() {
   }
 
   let view;
-  if (
+  if (!roomIdInState && gate && roomId) {
+    view = <PasswordGate roomId={roomId} />;
+  } else if (
     !roomIdInState &&
     (serverStatus === 'pending' || serverStatus === 'uninitialized')
   ) {

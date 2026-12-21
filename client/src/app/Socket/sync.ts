@@ -2,6 +2,7 @@ import { getStore } from '../storeRef';
 import { isScorekeeper } from './helpers';
 import { setGameState } from './emitters';
 import { saveGameState } from '../../utils/Persist';
+import { trackResult } from './recorder';
 
 let lastSynced: unknown = null;
 
@@ -24,5 +25,6 @@ export function startSync() {
     if (!isScorekeeper() || !room.id) return;
     saveGameState(room.id, game);
     setGameState(game);
+    trackResult(game);
   });
 }

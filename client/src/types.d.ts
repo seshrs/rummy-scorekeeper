@@ -5,6 +5,10 @@ declare type PlayerType = {
   lastRoundPlayed: number;
   roundScores: Array<RoundScoreType>;
   totalScore: number;
+  /** The room-roster player this is (individual games), for statistics. */
+  rosterId?: number;
+  /** Roster players that make up this team (team games). */
+  members?: number[];
 };
 
 declare type RoundScoreType = {
@@ -22,6 +26,8 @@ declare type PlayerScoreUpdatePayloadType = {
 };
 
 type GameStateType = {
+  /** Identifies this game so its result is recorded in the room's stats once. */
+  uid?: string;
   /** Absent in games that predate configurable rules: those are 21-card Rummy. */
   config?: GameConfig;
   /** The scorekeeper ended the game manually. */
@@ -137,4 +143,53 @@ declare type LedgerEntryType = {
   note?: string;
   /** Epoch milliseconds. */
   at: number;
+};
+
+/** A person registered in a room, whose results count toward the room stats. */
+declare type RosterPlayer = { id: number; name: string; archived: boolean };
+
+declare type PlayerStat = {
+  playerId: number;
+  name: string;
+  archived: boolean;
+  games: number;
+  wins: number;
+  winRate: number;
+  expectedWins: number;
+  avgScore: number | null;
+  bestScore: number | null;
+  teamGames: number;
+  teamWins: number;
+};
+
+declare type RoomStats = {
+  totalGames: number;
+  games: Array<{ key: string; name: string; count: number }>;
+  all: PlayerStat[];
+  byKey: Record<string, PlayerStat[]>;
+  recent: Array<{
+    uid: string;
+    gameKey: string;
+    gameName: string;
+    endedAt: number;
+    players: Array<{ name: string; score: number; won: boolean }>;
+  }>;
+};
+
+/** What the server stores durably for a room: roster, stats and password. */
+declare type RoomData = {
+  persistent: boolean;
+  hasPassword: boolean;
+  /** The scorekeeper has been away so long that anyone may claim the room. */
+  stale: boolean;
+  roster: RosterPlayer[];
+  stats: RoomStats;
+};
+
+/** Why joining a room needs attention (password, throttling). */
+declare type JoinGate = {
+  code: 'password_required' | 'wrong_password' | 'too_many_attempts' | 'error';
+  hasPassword?: boolean;
+  stale?: boolean;
+  retryAfter?: number;
 };

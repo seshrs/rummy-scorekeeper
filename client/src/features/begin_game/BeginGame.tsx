@@ -4,6 +4,9 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import Alert from '@mui/material/Alert';
 import Container from '@mui/material/Container';
 import Icon from '@mui/material/Icon';
 import Add from '@mui/icons-material/Add';
@@ -13,6 +16,11 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { useSelector } from 'react-redux';
+import { roomAction } from '../../app/Socket/emitters';
+import { selectRoomData } from '../room/roomSlice';
+import { errorMessage } from '../stats/messages';
+import type { RosterLink } from '../game/gameSlice';
 import PlayerCard from './PlayerCard';
 import GameConfigForm from './GameConfigForm';
 import useStyles from './styles';
@@ -24,10 +32,18 @@ import { loadLastConfig, saveLastConfig } from '../../utils/Persist';
 type Player = {
   name: string;
   id: number;
+  /** The roster player this entry counts toward (individual games). */
+  rosterId?: number;
+  /** Roster players making up this team (team games). */
+  members?: number[];
 };
 
 type PropsType = {
-  onBeginGame: (playerNames: Array<string>, config: GameConfig) => void;
+  onBeginGame: (
+    playerNames: Array<string>,
+    config: GameConfig,
+    links: Array<RosterLink>,
+  ) => void;
 };
 
 let nextPlayerId = 0;
@@ -39,6 +55,11 @@ export default function BeginGame(props: PropsType) {
   const [config, setConfig] = React.useState<GameConfig>(() =>
     cloneConfig(loadLastConfig() ?? RUMMY_21_CONFIG),
   );
+  const roster = (useSelector(selectRoomData)?.roster ?? []).filter(
+    (p) => !p.archived,
+  );
+  const [newRosterName, setNewRosterName] = React.useState('');
+  const [rosterError, setRosterError] = React.useState<string | null>(null);
   const isTeams = config.teams.enabled;
   const unit = isTeams ? 'Team' : 'Player';
   const configErrors = validateConfig(config);
@@ -74,11 +95,59 @@ export default function BeginGame(props: PropsType) {
     setPlayers(newPlayers);
   };
 
+  const nicknameNote = (player: Player) => {
+    const linkedName = roster.find((r) => r.id === player.rosterId)?.name;
+    return linkedName && linkedName !== player.name
+      ? `Stats: ${linkedName}`
+      : undefined;
+  };
+  const togglePlayer = (rosterPlayer: RosterPlayer) => {
+    const index = players.findIndex((p) => p.rosterId === rosterPlayer.id);
+    if (index >= 0) {
+      removePlayer(index);
+    } else {
+      setPlayers([
+        ...players,
+        {
+          name: rosterPlayer.name,
+          id: nextPlayerId++,
+          rosterId: rosterPlayer.id,
+        },
+      ]);
+    }
+  };
+  const setMembers = (index: number, members: number[]) => {
+    const newPlayers = [...players];
+    newPlayers[index] = { ...players[index], members };
+    setPlayers(newPlayers);
+  };
+  const addToRoster = async () => {
+    const result = await roomAction('roster:add', { name: newRosterName });
+    if (!result.ok) {
+      setRosterError(errorMessage(result.error));
+      return;
+    }
+    setRosterError(null);
+    const name = newRosterName.trim().replace(/\s+/g, ' ');
+    setNewRosterName('');
+    // Pick them for this game straight away (individual games only).
+    if (!isTeams) {
+      setPlayers((current) => [
+        ...current,
+        { name, id: nextPlayerId++, rosterId: result.id as number },
+      ]);
+    }
+  };
+
   const onBeginGame = () => {
     saveLastConfig(config);
     props.onBeginGame(
       players.map((player) => player.name),
       config,
+      players.map((player) => ({
+        rosterId: isTeams ? undefined : player.rosterId,
+        members: isTeams ? player.members : undefined,
+      })),
     );
   };
 
@@ -138,6 +207,71 @@ export default function BeginGame(props: PropsType) {
         </Accordion>
       </Container>
 
+      <Container maxWidth="md" sx={{ mb: 4 }}>
+        <Typography component="h2" variant="h6">
+          Room players
+        </Typography>
+        <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>
+          {isTeams
+            ? 'Add people to the room to track their results, then choose who is on each team.'
+            : 'Pick who is playing to track wins and scores in this room’s stats. Or add guests below.'}
+        </Typography>
+        {rosterError ? (
+          <Alert
+            severity="error"
+            sx={{ mb: 1 }}
+            onClose={() => setRosterError(null)}
+          >
+            {rosterError}
+          </Alert>
+        ) : null}
+        {!isTeams && roster.length ? (
+          <Stack
+            direction="row"
+            spacing={1}
+            flexWrap="wrap"
+            useFlexGap
+            sx={{ mb: 1 }}
+          >
+            {roster.map((p) => {
+              const picked = players.some((x) => x.rosterId === p.id);
+              return (
+                <Chip
+                  key={p.id}
+                  label={p.name}
+                  color={picked ? 'primary' : 'default'}
+                  variant={picked ? 'filled' : 'outlined'}
+                  onClick={() => togglePlayer(p)}
+                  aria-pressed={picked}
+                />
+              );
+            })}
+          </Stack>
+        ) : null}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (newRosterName.trim()) addToRoster();
+          }}
+        >
+          <Stack direction="row" spacing={1}>
+            <TextField
+              size="small"
+              label="Add to room"
+              value={newRosterName}
+              onChange={(e) => setNewRosterName(e.target.value)}
+            />
+            <Button
+              type="submit"
+              variant="outlined"
+              disabled={!newRosterName.trim()}
+            >
+              Add
+            </Button>
+          </Stack>
+        </form>
+      </Container>
+
       <Container maxWidth="lg">
         <Grid
           container
@@ -151,9 +285,31 @@ export default function BeginGame(props: PropsType) {
               <PlayerCard
                 name={player.name}
                 unit={unit}
+                linked={player.rosterId != null}
+                caption={nicknameNote(player)}
                 onChange={(newName) => setPlayerName(index, newName)}
                 onRemove={() => removePlayer(index)}
               />
+              {isTeams && roster.length ? (
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  label="Members (for stats)"
+                  sx={{ mt: 1 }}
+                  SelectProps={{ multiple: true }}
+                  value={player.members ?? []}
+                  onChange={(e) =>
+                    setMembers(index, e.target.value as unknown as number[])
+                  }
+                >
+                  {roster.map((p) => (
+                    <MenuItem key={p.id} value={p.id}>
+                      {p.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              ) : null}
             </Grid>
           ))}
 

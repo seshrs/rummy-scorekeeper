@@ -10,6 +10,7 @@ import Chance from 'chance';
 const chance = new Chance();
 const TOKEN_PREFIX = 'rummy:token:';
 const STATE_PREFIX = 'rummy:state:';
+const PASSWORD_PREFIX = 'rummy:password:';
 
 function read(key: string): string | null {
   try {
@@ -35,6 +36,23 @@ export function getAdminToken(roomId: string): string {
     write(key, token);
   }
   return token;
+}
+
+/** The room password last accepted on this device, so rejoining is silent. */
+export function loadPassword(roomId: string): string | null {
+  return read(PASSWORD_PREFIX + roomId);
+}
+
+export function savePassword(roomId: string, password: string): void {
+  write(PASSWORD_PREFIX + roomId, password);
+}
+
+export function clearPassword(roomId: string): void {
+  try {
+    window.localStorage.removeItem(PASSWORD_PREFIX + roomId);
+  } catch {
+    // Best-effort, like the rest of persistence.
+  }
 }
 
 export function saveGameState(roomId: string, state: GameStateType): void {

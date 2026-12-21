@@ -14,6 +14,7 @@ import {
   setRoomId,
   selectIsServerPending,
   selectRoomId,
+  selectJoinGate,
 } from '../features/room/roomSlice';
 
 const useStyles = makeStyles((theme) => ({
@@ -37,6 +38,8 @@ export default function SelectRoomView() {
   const isServerPending = useSelector(selectIsServerPending);
   // This is the roomId saved in server and is the source of truth for navigation
   const savedRoomId = useSelector(selectRoomId);
+  // A password-protected room is entered through its own page's password prompt.
+  const needsPassword = useSelector(selectJoinGate) != null;
 
   const onSubmit = () => {
     if (!roomId || !roomId.trim()) {
@@ -44,7 +47,7 @@ export default function SelectRoomView() {
     } else {
       setError(false);
       setSubmitted(true);
-      dispatch(setRoomId(roomId));
+      dispatch(setRoomId({ roomId }));
     }
   };
   const validate = (input: string) => {
@@ -72,7 +75,9 @@ export default function SelectRoomView() {
   );
   return (
     <>
-      {submitted && savedRoomId && <Navigate to={`room/${savedRoomId}`} />}
+      {submitted && (savedRoomId || needsPassword) && (
+        <Navigate to={`room/${savedRoomId ?? roomId}`} />
+      )}
       <CssBaseline />
       <main>
         <Container maxWidth="lg" className={classes.heroContent}>

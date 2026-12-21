@@ -3,7 +3,7 @@ import type { Socket } from 'socket.io-client';
 import { getStore } from '../storeRef';
 import { isScorekeeper } from './helpers';
 import { setGameState } from '../../features/game/gameSlice';
-import { rejoinCurrentRoom, requestGameState } from './emitters';
+import { exitRoom, rejoinCurrentRoom, requestGameState } from './emitters';
 import { markSynced } from './sync';
 import { setRoleToViewer } from '../../features/room/roomSlice';
 import Storage from '../../utils/Storage';
@@ -33,6 +33,16 @@ export default function registerListeners(socket: Socket) {
     }
     getStore().dispatch(setGameState(state));
     markSynced();
+  });
+
+  // Live roster/stats/password changes for everyone in the room.
+  socket.on('roomData', (data: RoomData) => {
+    getStore().dispatch({ type: 'room/roomDataReceived', payload: data });
+  });
+
+  // The scorekeeper changed the password and signed everyone else out.
+  socket.on('kicked', () => {
+    exitRoom();
   });
 
   socket.on('downgradeToViewer', () => {

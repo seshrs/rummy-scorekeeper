@@ -12,6 +12,10 @@ type PropsType = {
   name: string;
   /** Wording for the field, e.g. 'Team'. */
   unit?: string;
+  /** Small note under the name, e.g. which roster player this is. */
+  caption?: string;
+  /** Linked to a roster player, so the name is a nickname: don't open for editing. */
+  linked?: boolean;
   onChange: (newName: string) => void;
   onRemove: () => void;
 };
@@ -19,7 +23,7 @@ type PropsType = {
 export default function PlayerCard(props: PropsType) {
   const classes = useStyles();
 
-  const [isEditing, setIsEditing] = React.useState(true);
+  const [isEditing, setIsEditing] = React.useState(!props.linked);
 
   // TODO: Listen to escape event to set is editing to false
 
@@ -49,6 +53,11 @@ export default function PlayerCard(props: PropsType) {
       <Typography component="h2" variant="h4" color="textPrimary">
         {props.name}
       </Typography>
+      {props.caption ? (
+        <Typography variant="caption" color="textSecondary" display="block">
+          {props.caption}
+        </Typography>
+      ) : null}
     </div>
   );
 

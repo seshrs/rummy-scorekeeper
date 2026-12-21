@@ -22,16 +22,23 @@ const initialState: GameStateType = {
   currentDealerIndex: 0,
 };
 
+/** Links a game's players (by position) to the room roster. */
+export type RosterLink = { rosterId?: number; members?: number[] };
+
 function startGameReducer(
   state: GameStateType,
   names: Array<string>,
   config: GameConfig,
+  links: Array<RosterLink> = [],
 ) {
   state.config = config;
+  state.uid = chance.guid();
   state.numPlayers = names.length;
-  state.players = names.map<PlayerType>((playerName) => ({
+  state.players = names.map<PlayerType>((playerName, index) => ({
     id: chance.guid(),
     name: playerName,
+    ...(links[index]?.rosterId != null && { rosterId: links[index].rosterId }),
+    ...(links[index]?.members?.length && { members: links[index].members }),
     active: true,
     lastRoundPlayed: 0,
     roundScores: [{ freeOfClaims: false, points: 0, action: null }],
@@ -57,9 +64,16 @@ export const gameSlice = createSlice({
   reducers: {
     startGame: (
       state,
-      { payload }: PayloadAction<{ names: Array<string>; config: GameConfig }>,
+      {
+        payload,
+      }: PayloadAction<{
+        names: Array<string>;
+        config: GameConfig;
+        /** Roster links, parallel to `names`. */
+        links?: Array<RosterLink>;
+      }>,
     ) => {
-      startGameReducer(state, payload.names, payload.config);
+      startGameReducer(state, payload.names, payload.config, payload.links);
     },
 
     /** Start a 21-card Rummy game. Kept for existing callers. */

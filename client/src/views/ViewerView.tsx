@@ -10,6 +10,10 @@ import Typography from '@mui/material/Typography';
 import { makeStyles } from '@mui/styles';
 
 import GameScores from '../features/scores/GameScores';
+import StatsView from '../features/stats/StatsView';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import { selectRoomData } from '../features/room/roomSlice';
 import { selectConfig, selectHasScores } from '../features/game/gameSlice';
 import { setRoleToScorekeeper } from '../features/room/roomSlice';
 import Cmd from '../utils/Cmd';
@@ -38,6 +42,9 @@ export default function ViewerView() {
   const dispatch = useDispatch<AppDispatch>();
   const areScoresAvailable = useSelector(selectHasScores);
   const cfg = useSelector(selectConfig);
+  const hasStats = useSelector(selectRoomData)?.persistent ?? false;
+  const [tab, setTab] = React.useState<'scores' | 'stats'>('scores');
+  const activeTab = hasStats ? tab : 'scores';
 
   return (
     <>
@@ -50,6 +57,16 @@ export default function ViewerView() {
       >
         <Toolbar className={classes.toolbar}>
           <AppBarTitle title={areScoresAvailable ? cfg.name : 'Scorekeeper'} />
+          {hasStats ? (
+            <Tabs
+              value={activeTab}
+              onChange={(e, value) => setTab(value)}
+              aria-label="nav tabs"
+            >
+              <Tab label="Scores" value="scores" />
+              <Tab label="Stats" value="stats" />
+            </Tabs>
+          ) : null}
           <Button
             color="secondary"
             variant="contained"
@@ -70,7 +87,8 @@ export default function ViewerView() {
         </Toolbar>
       </AppBar>
       <main>
-        {areScoresAvailable ? null : (
+        {activeTab === 'stats' ? <StatsView /> : null}
+        {activeTab === 'stats' ? null : areScoresAvailable ? null : (
           <Container maxWidth="lg" className={classes.heroContent}>
             <Typography
               component="p"
@@ -84,7 +102,7 @@ export default function ViewerView() {
           </Container>
         )}
 
-        {areScoresAvailable ? <GameScores /> : null}
+        {activeTab === 'scores' && areScoresAvailable ? <GameScores /> : null}
       </main>
     </>
   );

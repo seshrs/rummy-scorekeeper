@@ -21,6 +21,7 @@ import { confirmNewGame } from '../features/settings/newGame';
 import BeginGameView from '../features/begin_game/BeginGame';
 import GameRoundInput from '../features/game/GameRoundInput';
 import GameScores from '../features/scores/GameScores';
+import StatsView from '../features/stats/StatsView';
 
 const useStyles = makeStyles((theme) => ({
   '@global': {
@@ -47,54 +48,79 @@ const useStyles = makeStyles((theme) => ({
 export default function GameView() {
   const classes = useStyles();
   const dispatch = useDispatch();
-  const [tabValue, setTabValue] = React.useState(0);
+  const [tab, setTab] = React.useState<TabKey>('play');
   const [settingsOpen, setSettingsOpen] = React.useState(false);
-
-  React.useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [tabValue]);
 
   const gameHasBegun = useSelector(selectGameHasBegun);
   const cfg = useSelector(selectConfig);
 
-  const handleChangeTabs = (
-    event: React.SyntheticEvent,
-    newTabValue: number,
-  ) => {
-    setTabValue(newTabValue);
+  // Before a game starts there is no Scores tab. Fall back to the first tab
+  // if the one we were on disappears (e.g. after "New game").
+  const tabKeys: TabKey[] = gameHasBegun
+    ? ['play', 'scores', 'stats']
+    : ['play', 'stats'];
+  const activeTab = tabKeys.includes(tab) ? tab : 'play';
+
+  React.useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
+
+  const handleChangeTabs = (event: React.SyntheticEvent, value: TabKey) => {
+    setTab(value);
   };
 
-  // Show tabs only if the game has begun
-  const tabs = gameHasBegun ? (
+  const playLabel = !gameHasBegun
+    ? 'Setup'
+    : cfg.entryMode === 'ledger'
+      ? 'Score Input'
+      : 'Round Input';
+  const tabs = (
     <Tabs
       variant="fullWidth"
-      value={tabValue}
+      value={activeTab}
       onChange={handleChangeTabs}
       aria-label="nav tabs"
     >
-      <LinkTab
-        label={cfg.entryMode === 'ledger' ? 'Score Input' : 'Round Input'}
-        href="#"
-        {...a11yProps(0)}
-      />
-      <LinkTab label="Scores" href="#" {...a11yProps(1)} />
+      <LinkTab label={playLabel} value="play" href="#" {...a11yProps('play')} />
+      {gameHasBegun ? (
+        <LinkTab
+          label="Scores"
+          value="scores"
+          href="#"
+          {...a11yProps('scores')}
+        />
+      ) : null}
+      <LinkTab label="Stats" value="stats" href="#" {...a11yProps('stats')} />
     </Tabs>
-  ) : null;
-
-  const mainComponent = gameHasBegun ? (
-    <>
-      <TabPanel value={tabValue} index={0}>
-        {cfg.entryMode === 'ledger' ? <LedgerInput /> : <GameRoundInput />}
-      </TabPanel>
-      <TabPanel value={tabValue} index={1}>
-        <GameScores />
-      </TabPanel>
-    </>
-  ) : (
-    <BeginGameView
-      onBeginGame={(names, config) => dispatch(startGame({ names, config }))}
-    />
   );
+
+  let mainComponent;
+  if (activeTab === 'stats') {
+    mainComponent = (
+      <TabPanel value={activeTab} index="stats">
+        <StatsView />
+      </TabPanel>
+    );
+  } else if (!gameHasBegun) {
+    mainComponent = (
+      <BeginGameView
+        onBeginGame={(names, config, links) =>
+          dispatch(startGame({ names, config, links }))
+        }
+      />
+    );
+  } else {
+    mainComponent = (
+      <>
+        <TabPanel value={activeTab} index="play">
+          {cfg.entryMode === 'ledger' ? <LedgerInput /> : <GameRoundInput />}
+        </TabPanel>
+        <TabPanel value={activeTab} index="scores">
+          <GameScores />
+        </TabPanel>
+      </>
+    );
+  }
 
   return (
     <>
@@ -135,10 +161,12 @@ export default function GameView() {
   );
 }
 
+type TabKey = 'play' | 'scores' | 'stats';
+
 function TabPanel(props: {
   children?: React.ReactNode;
-  index: any;
-  value: any;
+  index: TabKey;
+  value: TabKey;
 }) {
   const { children, value, index, ...other } = props;
 
@@ -155,14 +183,14 @@ function TabPanel(props: {
   );
 }
 
-function a11yProps(index: any) {
+function a11yProps(index: string) {
   return {
     id: `nav-tab-${index}`,
     'aria-controls': `nav-tabpanel-${index}`,
   };
 }
 
-function LinkTab(props: { label?: string; href?: string }) {
+function LinkTab(props: { label?: string; href?: string; value?: string }) {
   return (
     <Tab
       component="a"
