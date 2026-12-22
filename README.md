@@ -44,7 +44,8 @@ Limits per room: 100 roster players, 20 saved games, 5,000 recorded games (oldes
 
 - Run **a single instance in fork mode** (PM2's default; don't use cluster mode). Live game state is held in process memory, so several instances would split rooms.
 - `better-sqlite3` is a native module. It normally installs a prebuilt binary; if it has to compile, install `build-essential` and `python3` first.
-- Create the data directory once and give the PM2 user ownership, e.g. `sudo mkdir -p /var/lib/scorekeeper && sudo chown $USER /var/lib/scorekeeper`, then start with `DATA_DIR=/var/lib/scorekeeper TRUST_PROXY=1 NODE_ENV=production pm2 start src/index.ts --name scorekeeper`, and `pm2 save` plus `pm2 startup` so it returns after a reboot.
+- **Run the compiled server, not `ts-node`.** `ts-node` keeps the TypeScript compiler in memory (about 430 MB in total); the compiled server uses about 80 MB. After each pull run `yarn install && yarn build` in `server` (this writes `server/dist`, which is not committed; the build takes under a second and peaks at roughly 300 MB), and in `client` run `yarn build`.
+- Create the data directory once and give the PM2 user ownership, e.g. `sudo mkdir -p /var/lib/scorekeeper && sudo chown $USER /var/lib/scorekeeper`, then start with `DATA_DIR=/var/lib/scorekeeper TRUST_PROXY=1 NODE_ENV=production pm2 start dist/index.js --name scorekeeper` (from `server`), and `pm2 save` plus `pm2 startup` so it returns after a reboot. To switch an existing process that runs `src/index.ts`: `pm2 delete scorekeeper`, start it again as above, then `pm2 save`.
 - Serve over HTTPS (e.g. Nginx in front): passwords travel over the socket.
 - Back up with `sqlite3 "$DATA_DIR/scorekeeper.db" ".backup '/path/to/backup.db'"` (safe while the server runs), or snapshot the droplet.
 - The schema is versioned (`PRAGMA user_version`); an older server refuses to open a newer database rather than corrupting it.
