@@ -120,6 +120,28 @@ const res = (name: string, rosterId: number | null, score: number, won: boolean,
   assert.deepStrictEqual([byName('A').teamGames, byName('A').teamWins, byName('A').games], [1, 1, 0]);
   assert.deepStrictEqual([byName('C').teamGames, byName('C').teamWins], [1, 0]);
 
+  // ---- saved games ----
+  const cfg = { version: 1, name: 'House Rummy', actions: [{ id: 'win' }] };
+  const p1 = s.savePreset('r', ' House Rules ', cfg) as any;
+  assert(p1.ok);
+  assert.deepStrictEqual(s.listPresets('r').map((p) => p.name), ['House Rules']);
+  assert.deepStrictEqual(s.listPresets('r')[0].config, cfg);
+  const p2 = s.savePreset('r', 'house rules', { ...cfg, name: 'Changed' }) as any;
+  assert.strictEqual(p2.id, p1.id, 'same name replaces, keeping its id');
+  assert.strictEqual((s.listPresets('r')[0].config as any).name, 'Changed');
+  assert.strictEqual(s.listPresets('other').length, 0, 'presets are per room');
+  assert(!s.savePreset('r', '', cfg).ok);
+  assert(!s.savePreset('r', 'x', { version: 2, actions: [] }).ok);
+  assert(!s.savePreset('r', 'x', 'nope').ok);
+  assert(!s.savePreset('r', 'x', { version: 1, actions: new Array(21).fill({}) }).ok);
+  assert(!s.savePreset('r', 'x', { ...cfg, junk: 'y'.repeat(9000) }).ok, 'size cap');
+  for (let i = 0; i < 19; i++) assert(s.savePreset('r', `P${i}`, cfg).ok);
+  assert.deepStrictEqual(s.savePreset('r', 'one too many', cfg), { ok: false, error: 'too_many_presets' });
+  assert(s.savePreset('r', 'P3', cfg).ok, 'replacing is allowed when full');
+  assert.deepStrictEqual(s.deletePreset('other', p1.id), { ok: false, error: 'not_found' });
+  assert(s.deletePreset('r', p1.id).ok);
+  assert.strictEqual(s.listPresets('r').length, 19);
+
   // ---- room lifecycle: password, retention, staleness ----
   const now = 1_000_000_000_000;
   const s2 = new Store(':memory:');

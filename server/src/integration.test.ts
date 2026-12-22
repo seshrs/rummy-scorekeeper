@@ -92,6 +92,14 @@ const GAME = (uid: string, aId: number, bId: number) => ({
   assert.strictEqual(data.stats.totalGames, 1);
   assert.strictEqual(data.stats.all[0].name, 'Alice');
 
+  // Saved games reach everyone in the room; only the scorekeeper can change them.
+  const house = { version: 1, name: 'House Rummy', actions: [] };
+  const presetPushed = once(viewer, 'roomData');
+  assert((await call(admin, 'preset:save', { name: 'House Rummy', config: house })).ok);
+  assert.strictEqual((await presetPushed).presets[0].name, 'House Rummy');
+  assert.strictEqual((await call(viewer, 'preset:save', { name: 'Hax', config: house })).error, 'not_scorekeeper');
+  assert.strictEqual((await call(admin, 'preset:save', { name: 'Bad', config: { version: 9 } })).error, 'invalid');
+
   // Password: set, gate, wrong guesses, throttle, admin bypass.
   assert.strictEqual((await call(admin, 'room:setPassword', { password: 'abc' })).error, 'invalid');
   assert((await call(admin, 'room:setPassword', { password: 'swordfish' })).ok);
@@ -126,6 +134,7 @@ const GAME = (uid: string, aId: number, bId: number) => ({
   r = await join(restoredViewer, OTHER, { password: 'new-secret' });
   assert(r.ok && r.role === 'viewer', 'a viewer cannot grab admin after a restart');
   assert.strictEqual(r.data.stats.totalGames, 1);
+  assert.strictEqual(r.data.presets.length, 1, 'saved games survive a restart');
   const restoredAdmin = client(url);
   r = await join(restoredAdmin, ADMIN);
   assert(r.ok && r.role === 'scorekeeper');

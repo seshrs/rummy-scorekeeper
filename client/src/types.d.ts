@@ -148,6 +148,9 @@ declare type LedgerEntryType = {
 /** A person registered in a room, whose results count toward the room stats. */
 declare type RosterPlayer = { id: number; name: string; archived: boolean };
 
+/** A named set of game rules saved by the room's scorekeeper. */
+declare type RoomPreset = { id: number; name: string; config: unknown };
+
 declare type PlayerStat = {
   playerId: number;
   name: string;
@@ -183,6 +186,8 @@ declare type RoomData = {
   /** The scorekeeper has been away so long that anyone may claim the room. */
   stale: boolean;
   roster: RosterPlayer[];
+  /** Game rules saved in this room (untrusted: parse before use). */
+  presets: RoomPreset[];
   stats: RoomStats;
 };
 

@@ -18,8 +18,10 @@ export const MAX_STORED_ROOMS = Number(process.env.MAX_STORED_ROOMS) || 2000;
 export const MAX_PLAYERS_PER_ROOM = 100;
 export const MAX_GAMES_PER_ROOM = 5000;
 export const MAX_NAME_LENGTH = 40;
+export const MAX_PRESETS_PER_ROOM = 20;
+export const MAX_PRESET_BYTES = 8 * 1024;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 /** Don't rewrite last_activity more often than this. */
 const TOUCH_INTERVAL_MS = 5 * 60e3;
 
@@ -31,6 +33,8 @@ export type RoomMeta = {
   state: string | null;
   lastActivity: number;
 };
+
+export type RoomPreset = { id: number; name: string; config: unknown };
 
 export type GameInput = {
   uid: string;
@@ -46,6 +50,7 @@ export type StoreError =
   | 'invalid'
   | 'duplicate_name'
   | 'too_many_players'
+  | 'too_many_presets'
   | 'not_found'
   | 'server_full';
 
@@ -97,7 +102,22 @@ function migrate(db: Database.Database) {
       );
       CREATE INDEX games_room ON games(room_id, ended_at);
     `);
-    db.pragma(`user_version = ${SCHEMA_VERSION}`);
+    db.pragma('user_version = 1');
+  }
+  if (version < 2) {
+    // Named game rules saved by a room's scorekeeper. The config is opaque
+    // JSON here: clients validate it before use.
+    db.exec(`
+      CREATE TABLE presets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id TEXT NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        config TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX presets_room ON presets(room_id);
+    `);
+    db.pragma('user_version = 2');
   }
 }
 
@@ -253,6 +273,58 @@ export class Store {
     const info = this.db
       .prepare('UPDATE players SET archived = ? WHERE id = ? AND room_id = ?')
       .run(archived ? 1 : 0, id, roomId);
+    return info.changes ? { ok: true } : { ok: false, error: 'not_found' };
+  }
+
+  // ---- saved games (presets) ----
+
+  listPresets(roomId: string): RoomPreset[] {
+    return this.db
+      .prepare('SELECT id, name, config FROM presets WHERE room_id = ? ORDER BY name COLLATE NOCASE')
+      .all(roomId)
+      .map((r: any) => ({ id: r.id, name: r.name, config: JSON.parse(r.config) }));
+  }
+
+  /** Save under a name; saving an existing name replaces its settings. */
+  savePreset(roomId: string, rawName: unknown, config: unknown, now = Date.now()): Result<{ id: number }> {
+    const name = cleanName(rawName);
+    const c = config as { version?: unknown; actions?: unknown } | null;
+    if (
+      !name ||
+      !c ||
+      typeof c !== 'object' ||
+      Array.isArray(c) ||
+      c.version !== 1 ||
+      !Array.isArray(c.actions) ||
+      c.actions.length > 20
+    ) {
+      return { ok: false, error: 'invalid' };
+    }
+    const json = JSON.stringify(config);
+    if (json.length > MAX_PRESET_BYTES) return { ok: false, error: 'invalid' };
+    const existing = this.db
+      .prepare('SELECT id FROM presets WHERE room_id = ? AND name = ? COLLATE NOCASE')
+      .get(roomId, name) as { id: number } | undefined;
+    if (existing) {
+      this.db
+        .prepare('UPDATE presets SET name = ?, config = ? WHERE id = ?')
+        .run(name, json, existing.id);
+      return { ok: true, id: existing.id };
+    }
+    if (this.listPresets(roomId).length >= MAX_PRESETS_PER_ROOM) {
+      return { ok: false, error: 'too_many_presets' };
+    }
+    const info = this.db
+      .prepare('INSERT INTO presets (room_id, name, config, created_at) VALUES (?, ?, ?, ?)')
+      .run(roomId, name, json, now);
+    return { ok: true, id: Number(info.lastInsertRowid) };
+  }
+
+  deletePreset(roomId: string, id: unknown): Result {
+    if (!Number.isInteger(id)) return { ok: false, error: 'invalid' };
+    const info = this.db
+      .prepare('DELETE FROM presets WHERE id = ? AND room_id = ?')
+      .run(id, roomId);
     return info.changes ? { ok: true } : { ok: false, error: 'not_found' };
   }
 

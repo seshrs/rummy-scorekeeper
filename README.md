@@ -36,7 +36,9 @@ Settings (environment variables):
 - `STATIC_PREFIX` (default `/`): URL path the client files are served under, e.g. `/static`. Build the client with the same value as `VITE_BASE` (e.g. `VITE_BASE=/static/ yarn build`), or the page will request its scripts from the wrong place.
 - `TRUST_PROXY=1`: read the client IP from `X-Forwarded-For` (set this behind Nginx, or the rate limit sees only the proxy's address).
 
-Limits per room: 100 roster players, 5,000 recorded games (oldest are dropped).
+- **Saved games:** the scorekeeper can save the current game rules to the room (Advanced settings > Save to this room). They then appear under "Saved in this room" in the game picker for everyone setting up a game there, and their results are grouped together in the stats. Rules can also be exported to, and imported from, a `.scorekeeper.json` file to share between rooms.
+
+Limits per room: 100 roster players, 20 saved games, 5,000 recorded games (oldest are dropped).
 
 ### Deploying with PM2
 

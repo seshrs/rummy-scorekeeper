@@ -4,7 +4,7 @@ import * as Rooms from './rooms';
 import { hashPassword, hashToken, isValidPassword, verifyPassword } from './password';
 import { recordFailure, recordSuccess, retryAfter } from './rateLimit';
 import { computeStats, Stats, RosterPlayer } from './stats';
-import { getStore, STALE_MS, Result } from './store';
+import { getStore, STALE_MS, Result, RoomPreset } from './store';
 
 const SOCKET_ROOM_PREFIX = 'rummy-room-';
 
@@ -39,6 +39,8 @@ export type RoomData = {
   /** The scorekeeper has been away so long that anyone may claim the room. */
   stale: boolean;
   roster: RosterPlayer[];
+  /** Game rules saved by the scorekeeper, offered when setting up a game. */
+  presets: RoomPreset[];
   stats: Stats;
 };
 
@@ -51,6 +53,7 @@ export function roomData(roomId: string, now = Date.now()): RoomData {
       hasPassword: false,
       stale: false,
       roster: [],
+      presets: [],
       stats: computeStats([], []),
     };
   }
@@ -59,6 +62,7 @@ export function roomData(roomId: string, now = Date.now()): RoomData {
     hasPassword: !!meta.passwordHash,
     stale: now - meta.lastActivity > STALE_MS,
     roster: store.listPlayers(roomId),
+    presets: store.listPresets(roomId),
     stats: store.stats(roomId),
   };
 }
@@ -250,6 +254,12 @@ export default function handleIncomingConnection(socket: Socket) {
   );
   adminAction('roster:archive', true, (roomId, p) =>
     getStore().setPlayerArchived(roomId, p && p.id, p && p.archived),
+  );
+  adminAction('preset:save', true, (roomId, p) =>
+    getStore().savePreset(roomId, p && p.name, p && p.config),
+  );
+  adminAction('preset:delete', false, (roomId, p) =>
+    getStore().deletePreset(roomId, p && p.id),
   );
   adminAction('stats:record', false, (roomId, p) => getStore().recordGame(roomId, p));
   adminAction('stats:unrecord', false, (roomId, p) =>

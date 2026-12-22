@@ -48,10 +48,10 @@ Server logic (challenge handling, counters, storage, rate limits) can be unit
 tested without a browser; the full ceremony is checked with the virtual
 authenticator.
 
-## Data model (schema version 2)
+## Data model (schema version 3)
 
-Migration bumps `PRAGMA user_version` from 1 to 2 (see `migrate()` in
-`server/src/store.ts`).
+Migration bumps `PRAGMA user_version` from 2 to 3 (see `migrate()` in
+`server/src/store.ts`; version 2 added saved games/presets).
 
 ```sql
 CREATE TABLE passkeys (

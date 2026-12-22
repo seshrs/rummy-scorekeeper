@@ -21,6 +21,9 @@ import { roomAction } from '../../app/Socket/emitters';
 import { selectRoomData } from '../room/roomSlice';
 import { errorMessage } from '../stats/messages';
 import type { RosterLink } from '../game/gameSlice';
+import ListSubheader from '@mui/material/ListSubheader';
+import ConfigSharing from './ConfigSharing';
+import { parseGameConfig } from '../game/configFile';
 import PlayerCard from './PlayerCard';
 import GameConfigForm from './GameConfigForm';
 import useStyles from './styles';
@@ -48,16 +51,21 @@ type PropsType = {
 
 let nextPlayerId = 0;
 
+const ROOM_PRESET_PREFIX = 'room:';
+
 export default function BeginGame(props: PropsType) {
   const classes = useStyles();
   const [players, setPlayers] = React.useState<Array<Player>>([]);
   // Start from the last game's setup (a custom one survives between games).
-  const [config, setConfig] = React.useState<GameConfig>(() =>
-    cloneConfig(loadLastConfig() ?? RUMMY_21_CONFIG),
-  );
-  const roster = (useSelector(selectRoomData)?.roster ?? []).filter(
-    (p) => !p.archived,
-  );
+  const [config, setConfig] = React.useState<GameConfig>(() => {
+    const last = cloneConfig(loadLastConfig() ?? RUMMY_21_CONFIG);
+    // Saved-game ids belong to one room, so don't carry them to another.
+    return last.presetId.startsWith(ROOM_PRESET_PREFIX)
+      ? { ...last, presetId: 'custom' }
+      : last;
+  });
+  const roomData = useSelector(selectRoomData);
+  const roster = (roomData?.roster ?? []).filter((p) => !p.archived);
   const [newRosterName, setNewRosterName] = React.useState('');
   const [rosterError, setRosterError] = React.useState<string | null>(null);
   const isTeams = config.teams.enabled;
@@ -72,7 +80,31 @@ export default function BeginGame(props: PropsType) {
         : null;
   const problem = configErrors[0] ?? countProblem;
 
+  // Game rules the scorekeeper saved in this room (parsed, as they are untrusted).
+  const roomGames = (roomData?.presets ?? []).flatMap((saved) => {
+    const parsed = parseGameConfig(saved.config);
+    return parsed.ok
+      ? [
+          {
+            saved,
+            config: {
+              ...parsed.config,
+              presetId: `${ROOM_PRESET_PREFIX}${saved.id}`,
+            },
+          },
+        ]
+      : [];
+  });
+  const currentRoomGame = roomGames.find(
+    (g) => g.config.presetId === config.presetId,
+  );
+
   const choosePreset = (id: string) => {
+    const roomGame = roomGames.find((g) => g.config.presetId === id);
+    if (roomGame) {
+      setConfig(cloneConfig(roomGame.config));
+      return;
+    }
     const preset = getPreset(id);
     if (preset) setConfig(cloneConfig(preset.config));
   };
@@ -140,10 +172,15 @@ export default function BeginGame(props: PropsType) {
   };
 
   const onBeginGame = () => {
-    saveLastConfig(config);
+    // A saved game deleted in the meantime counts as a custom game.
+    const finalConfig =
+      config.presetId.startsWith(ROOM_PRESET_PREFIX) && !currentRoomGame
+        ? { ...config, presetId: 'custom' }
+        : config;
+    saveLastConfig(finalConfig);
     props.onBeginGame(
       players.map((player) => player.name),
-      config,
+      finalConfig,
       players.map((player) => ({
         rosterId: isTeams ? undefined : player.rosterId,
         members: isTeams ? player.members : undefined,
@@ -179,7 +216,7 @@ export default function BeginGame(props: PropsType) {
           fullWidth
           label="Game"
           value={
-            PRESETS.some((p) => p.id === config.presetId)
+            PRESETS.some((p) => p.id === config.presetId) || currentRoomGame
               ? config.presetId
               : 'custom'
           }
@@ -190,6 +227,19 @@ export default function BeginGame(props: PropsType) {
           }
           helperText={describeRules(config)}
         >
+          {roomGames.length
+            ? [
+                <ListSubheader key="saved-header">
+                  Saved in this room
+                </ListSubheader>,
+                ...roomGames.map(({ saved, config: c }) => (
+                  <MenuItem key={c.presetId} value={c.presetId}>
+                    {saved.name}
+                  </MenuItem>
+                )),
+                <ListSubheader key="builtin-header">Games</ListSubheader>,
+              ]
+            : null}
           {PRESETS.map((preset) => (
             <MenuItem key={preset.id} value={preset.id}>
               {preset.label}
@@ -203,6 +253,15 @@ export default function BeginGame(props: PropsType) {
           </AccordionSummary>
           <AccordionDetails>
             <GameConfigForm config={config} onChange={editConfig} />
+            <ConfigSharing
+              config={config}
+              savedPreset={currentRoomGame?.saved}
+              onImport={editConfig}
+              onSaved={(id) =>
+                setConfig({ ...config, presetId: `${ROOM_PRESET_PREFIX}${id}` })
+              }
+              onDeleted={() => editConfig(config)}
+            />
           </AccordionDetails>
         </Accordion>
       </Container>
