@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  // Public path of the built assets. Must match the server's STATIC_PREFIX.
+  base: process.env.VITE_BASE || '/',
   plugins: [react()],
   server: {
     port: 3000,

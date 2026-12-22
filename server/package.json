@@ -22,10 +22,13 @@
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^4",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "nodemon": "^3",
     "socket.io-client": "^4.8.4",
     "ts-node": "^10",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

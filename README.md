@@ -4,6 +4,8 @@ A web app to keep track of scores for games like [21-card rummy](https://sesh.rs
 
 ## Running Locally
 
+Uses **Node 26** (`.nvmrc`; run `nvm use`). The `engines` field in each `package.json` enforces it.
+
 1. Clone the repo.
 2. [Install yarn](https://classic.yarnpkg.com/en/docs/install/#mac-stable) if not already available.
 3. Run `yarn` in both the `client` and `server` directories to install dependencies.
@@ -31,6 +33,7 @@ Settings (environment variables):
 
 - `DATA_DIR` (default `server/data`): where `scorekeeper.db` lives. Put it outside the app folder so deploys can't remove it.
 - `ROOM_RETENTION_DAYS` (730), `ROOM_STALE_DAYS` (90), `MAX_STORED_ROOMS` (2000).
+- `STATIC_PREFIX` (default `/`): URL path the client files are served under, e.g. `/static`. Build the client with the same value as `VITE_BASE` (e.g. `VITE_BASE=/static/ yarn build`), or the page will request its scripts from the wrong place.
 - `TRUST_PROXY=1`: read the client IP from `X-Forwarded-For` (set this behind Nginx, or the rate limit sees only the proxy's address).
 
 Limits per room: 100 roster players, 5,000 recorded games (oldest are dropped).

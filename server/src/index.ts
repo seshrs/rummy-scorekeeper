@@ -19,7 +19,11 @@ const HEARTBEAT_INTERVAL = 45e3;
 const SWEEP_INTERVAL = 10 * 60e3;
 
 const clientDir = path.join(__dirname, '../../client/build');
-app.use(express.static(clientDir));
+// Where the client files are served from. Leave unset for the site root; set
+// e.g. STATIC_PREFIX=/static if a proxy expects assets there (and build the
+// client with the matching VITE_BASE, e.g. VITE_BASE=/static/).
+const STATIC_PREFIX = process.env.STATIC_PREFIX || '/';
+app.use(STATIC_PREFIX, express.static(clientDir));
 // Serve rules page directly
 app.get('/rules/', function (req, res) {
   res.sendFile(path.join(clientDir, 'rules.html'));
